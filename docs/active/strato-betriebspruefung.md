@@ -23,7 +23,7 @@ Aufgaben der jeweiligen Repository-Owner.
 - [x] Erstveröffentlichung mit OZ Tools, OZ GPS und OZ Marketplace freigeben.
 - [x] Private Speicheroperationen und HTTPS-Rewrite mit dem aktiven
   Webhandler prüfen.
-- [ ] GitHub-Zugriff aus dem Webhandler bestätigen und die freigegebene
+- [x] GitHub-Zugriff aus dem Webhandler bestätigen und die freigegebene
   Version veröffentlichen.
 
 ## STRATO-Bestand
@@ -74,9 +74,10 @@ schreiben und atomar umbenennen.
 
 Der HTTPS-Abruf vom PHP-Webhandler an GitHub für das öffentliche
 OZ-Tools-Repository ergab HTTP 403 mit verbleibender anonymer Quote 0.
-Der Upload der Portaldateien wartet auf einen erfolgreichen Abruf.
-Der vorgesehene nächste Test verwendet einen dedizierten Lese-Token
-aus der privaten Konfiguration. Die temporären Testdateien wurden entfernt.
+Der erneute Test mit dem bereitgestellten Lese-Token ergab HTTP 200.
+Die temporären Testdateien wurden entfernt. Die Erstveröffentlichung und
+die laufende Konfiguration sind in der
+[STRATO-Rollout-Übergabe](../handoff/strato-rollout.md) dokumentiert.
 
 ## Validierung des Pakets
 
