@@ -1,7 +1,7 @@
 # Inhalts-API v1
 
 Der Vertrag umfasst GitHub-Dokumente, Projektmetadaten, Releases und
-Patch Notes. Persistenter Cache und Refresh folgen in M4. Der Rahmen und
+Patch Notes sowie den lokalen Cache und den signierten Refresh. Der Rahmen und
 die Fehlercodes des
 [Katalogvertrags](catalog-api-v1.md) gelten weiterhin. Alle Zeitstempel sind
 UTC nach RFC 3339, alle Felder sind verpflichtend, sofern hier nicht als
@@ -31,7 +31,8 @@ akzeptiert Seitennummern von 1 bis 10000 und verwendet Seitengröße 10.
 Ab Seite 2 ist der Snapshot der ersten Seite erforderlich. Snapshots beziehen
 sich auf die normalisierten Release-Metadaten oder die Patch-Gruppen des
 aktuellen Abrufs. Assets werden pro angeforderter Release-Seite getrennt
-abgerufen. Bis M4 hält der Server keine älteren Snapshots vor.
+abgerufen. Der Server akzeptiert ab Seite 2 den Snapshot aus der aktuellen
+gespeicherten ersten Seite dieser Ressource.
 
 Ohne nutzbaren Cache ergibt ein temporärer Upstream-Ausfall HTTP 503
 `upstream_unavailable` und gegebenenfalls einen `Retry-After`-Header.
@@ -145,11 +146,8 @@ haben höchstens 15 Sekunden und 1,5 MB Antwortgröße. GitHubs
 
 ## Refresh
 
-`POST ?resource=refresh` ist erst nach Festlegung des signierten Byteformats
-und nach Implementierung von Authentifizierung, Replayschutz, Rate-Limit und
-persistenter Invalidierung verfügbar. Zielantwort HTTP 202 enthält in `data`
-`accepted: true` und `slug: string`. Sie bestätigt die angenommene
-Invalidierung, keinen erfolgreichen GitHub-Abruf. Ungültige oder wiederholte
-Signaturen liefern eine einheitliche Authentifizierungsantwort ohne Details.
-Das genaue Wire- und Fehlerformat wird vor Implementierung mit Testvektoren
-ergänzt.
+`POST ?resource=refresh` akzeptiert einen signierten Request mit HTTP 202.
+`data` enthält `accepted: true` und `slug: string`. Der nächste berechtigte
+Inhaltsabruf prüft das Projekt erneut. Zeitfenster, Header, Replay-Schutz,
+Rate-Limits und Ablehnungen sind im [Refresh-Vertrag](cache-refresh-v1.md)
+festgelegt.

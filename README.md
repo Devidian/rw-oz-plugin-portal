@@ -49,14 +49,24 @@ Installationsdateien und Kompatibilitätsdaten erscheinen als Leerzustand.
 Die Installation zeigt GitHub-Release-Assets. Release Notes und Patch Notes
 sind unter `/plugins/oz-gps/releases` und `/plugins/oz-gps/patchnotes` erreichbar.
 Die vollständige Freigabeliste und der Cache stehen vor dem öffentlichen
-Betrieb an.
+Betrieb auf dem Zielsystem zur Prüfung.
+
+Der Vorschau-Cache entsteht in `backend/var`. Alternativ kann
+`OZ_PORTAL_CACHE_DIR` auf einen absoluten, privaten Pfad zeigen.
+Bei GitHub-Ausfällen kennzeichnet das Portal nutzbare gespeicherte Daten.
+Der signierte Refresh wird mit `OZ_PORTAL_REFRESH_SECRET` aktiviert und
+markiert Inhalte genau eines Projekts für den nächsten Abruf.
+[Cache- und Refresh-Vertrag](docs/decisions/cache-refresh-v1.md)
 
 ## Prüfen
 
 ```bash
 find backend -name '*.php' -print0 | xargs -0 -n 1 php -l
 php backend/tests/test_releases.php
+php backend/tests/test_cache.php
+php backend/tests/test_refresh.php
 python3 backend/tests/test_api.py
+python3 backend/tests/test_cache_http.py
 
 cd frontend
 corepack yarn lint

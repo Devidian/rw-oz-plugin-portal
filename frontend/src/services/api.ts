@@ -22,8 +22,8 @@ export async function getProjects(): Promise<ProjectSummary[]> {
   return (await request<ProjectSummary[]>(new URLSearchParams({ resource: 'projects' }))).data
 }
 
-export async function getProject(slug: string): Promise<Project> {
-  return (await request<Project>(new URLSearchParams({ resource: 'project', slug }))).data
+export function getProject(slug: string): Promise<ApiResponse<Project>> {
+  return request<Project>(new URLSearchParams({ resource: 'project', slug }))
 }
 
 export function getDocument(slug: string, type: DocumentType): Promise<ApiResponse<ProjectDocument>> {

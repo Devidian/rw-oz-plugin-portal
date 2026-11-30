@@ -3,6 +3,7 @@
 // Source and configuration must remain outside the document root.
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
 
 function respond($status, $payload)
 {
@@ -24,19 +25,22 @@ function fail_request($status, $code, $message)
     ));
 }
 
-function success($data, $updatedAt = null)
+function success($data, $updatedAt = null, $stale = false, $status = 200)
 {
-    respond(200, array(
+    respond($status, array(
         'apiVersion' => 1,
         'data' => $data,
         'updatedAt' => $updatedAt,
-        'stale' => false,
+        'stale' => $stale,
     ));
 }
 
 // Runtime warnings and uncaught exceptions must not leak paths to the client.
 ini_set('display_errors', '0');
 set_error_handler(function ($severity, $message, $file, $line) {
+    if ((error_reporting() & $severity) === 0) {
+        return false;
+    }
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
 set_exception_handler(function ($exception) {
@@ -44,22 +48,24 @@ set_exception_handler(function ($exception) {
     fail_request(500, 'internal_error', 'Interner Serverfehler.');
 });
 
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    header('Allow: GET');
+$resource = isset($_GET['resource']) && is_string($_GET['resource']) ? $_GET['resource'] : null;
+$method = $resource === 'refresh' ? 'POST' : 'GET';
+if ($_SERVER['REQUEST_METHOD'] !== $method) {
+    header('Allow: ' . $method);
     fail_request(405, 'method_not_allowed', 'Diese Methode wird nicht unterstützt.');
 }
 
-if (!isset($_GET['resource']) || !is_string($_GET['resource']) || $_GET['resource'] === '') {
+if ($resource === null || $resource === '') {
     fail_request(400, 'invalid_request', 'Die Ressource fehlt oder ist ungültig.');
 }
 
-$resource = $_GET['resource'];
-if (!in_array($resource, array('projects', 'project', 'document', 'releases', 'patchnotes'), true)) {
+if (!in_array($resource, array('projects', 'project', 'document', 'releases', 'patchnotes', 'refresh'), true)) {
     fail_request(404, 'not_found', 'Die Ressource wurde nicht gefunden.');
 }
 
+$requiresSlug = $resource !== 'projects' && $resource !== 'refresh';
 $allowedKeys = array('resource');
-if ($resource !== 'projects') {
+if ($requiresSlug) {
     $allowedKeys[] = 'slug';
 }
 if ($resource === 'document') {
@@ -75,7 +81,7 @@ foreach ($_GET as $key => $value) {
     }
 }
 
-if ($resource !== 'projects'
+if ($requiresSlug
     && (!isset($_GET['slug'])
         || strlen($_GET['slug']) > 64
         || !preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $_GET['slug']))) {
@@ -102,6 +108,14 @@ if ($resource === 'projects') {
     success($catalog->all());
 }
 
+if ($resource === 'refresh') {
+    require $privateRoot . '/src/cache-directory.php';
+    require $privateRoot . '/src/refresh-service.php';
+    require $privateRoot . '/src/refresh-controller.php';
+    $settings = require $privateRoot . '/config/cache.php';
+    handlePortalRefresh($catalog, $settings['directory'], dirname(__DIR__), $_SERVER['DOCUMENT_ROOT']);
+}
+
 $project = $catalog->find($_GET['slug']);
 if ($project === null) {
     fail_request(404, 'not_found', 'Das Projekt wurde nicht gefunden.');
@@ -113,33 +127,44 @@ if (($resource === 'releases' || $resource === 'patchnotes')
 require $privateRoot . '/src/github-client.php';
 require $privateRoot . '/src/content-service.php';
 require $privateRoot . '/src/release-service.php';
-$client = new GitHubClient(new GitHubTransport());
-$service = new ContentService($client, $catalog);
-$releaseService = new ReleaseService($client, $catalog->repository($_GET['slug']));
+require $privateRoot . '/src/cached-content.php';
 try {
-    if ($resource === 'document') {
-        success($service->document($_GET['slug'], $_GET['type']),
-            $catalog->repository($_GET['slug']) === null ? null : gmdate('Y-m-d\TH:i:s\Z'));
+    $slug = $_GET['slug'];
+    $cache = null;
+    $generation = '0';
+    $policies = array();
+    if ($catalog->repository($slug) !== null) {
+        require $privateRoot . '/src/cache-directory.php';
+        require $privateRoot . '/src/cache-store.php';
+        require $privateRoot . '/src/refresh-service.php';
+        $settings = require $privateRoot . '/config/cache.php';
+        try {
+            $storage = portalCacheDirectory($settings['directory'], dirname(__DIR__), $_SERVER['DOCUMENT_ROOT']);
+            $cache = new CacheStore($storage);
+        } catch (RuntimeException $error) {
+            throw new UpstreamUnavailable('Cache directory unavailable');
+        }
+        $generation = (new RefreshService($storage, ''))->generation($slug);
+        $policies = $settings['policies'];
     }
-    if ($resource === 'releases' || $resource === 'patchnotes') {
+    $content = new CachedContent($catalog, $slug, $cache, $generation, $policies);
+    if ($resource === 'document') {
+        $result = $content->document($_GET['type']);
+    } elseif ($resource === 'releases' || $resource === 'patchnotes') {
         $page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
         $snapshot = isset($_GET['snapshot']) ? $_GET['snapshot'] : null;
-        $data = $resource === 'releases'
-            ? $releaseService->releasePage($page, $snapshot)
-            : $releaseService->patchPage($page, $snapshot);
-        success($data, $catalog->repository($_GET['slug']) === null ? null : gmdate('Y-m-d\TH:i:s\Z'));
+        $result = $content->page($resource, $page, $snapshot);
+    } else {
+        $result = $content->project();
     }
-    $data = $service->project($_GET['slug']);
-    if ($catalog->repository($_GET['slug']) !== null) {
-        try {
-            $data['latestStableRelease'] = $releaseService->latestStable($releaseService->releases());
-        } catch (UpstreamUnavailable $error) {
-            error_log('Portal API: release summary unavailable');
-        }
-    }
-    success($data, $catalog->repository($_GET['slug']) === null ? null : gmdate('Y-m-d\TH:i:s\Z'));
+    success($result['data'], $result['updatedAt'], $result['stale']);
 } catch (SnapshotExpired $error) {
     fail_request(409, 'snapshot_expired', 'Die Daten wurden aktualisiert. Bitte auf Seite 1 erneut beginnen.');
 } catch (UpstreamUnavailable $error) {
+    if ($error->retryAfter() !== null) {
+        header('Retry-After: ' . $error->retryAfter());
+    }
+    fail_request(503, 'upstream_unavailable', 'GitHub-Daten sind derzeit nicht verfügbar.');
+} catch (RefreshRejected $error) {
     fail_request(503, 'upstream_unavailable', 'GitHub-Daten sind derzeit nicht verfügbar.');
 }

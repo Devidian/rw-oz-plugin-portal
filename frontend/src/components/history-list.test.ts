@@ -98,4 +98,13 @@ describe('Release- und Patch-Historie', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Keine veröffentlichten Releases vorhanden')
   })
+  it('kennzeichnet eine gespeicherte leere Release-Liste', async () => {
+    vi.mocked(getHistory).mockResolvedValue({ ...response([], 1, false), stale: true, updatedAt: '2026-11-30T07:00:00Z' })
+    const wrapper = mountHistory('releases')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Keine veröffentlichten Releases vorhanden')
+    expect(wrapper.text()).toContain('Gespeicherter Stand')
+    expect(wrapper.text()).toContain('Abgerufen')
+  })
+
 })

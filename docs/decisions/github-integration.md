@@ -1,9 +1,8 @@
 # GitHub-Integration und Betriebsentscheidungen
 
-M2 implementiert den GitHub-Abruf und die Inhaltsdarstellung für eine
-lokale Vorschau. Release-Normalisierung, persistenter Cache und
-authentifizierter Refresh werden in den folgenden Meilensteinen umgesetzt.
-Der [aktive Plan](../active/github-dokumente.md) hält den M2-Umfang fest.
+Der GitHub-Abruf, die Release-Normalisierung und der signierte Refresh
+stehen in der lokalen Vorschau bereit. Der [Planindex](../../PLANS.md)
+verknüpft den Stand der Meilensteine.
 
 ## Verantwortlichkeiten und Bestand
 
@@ -77,50 +76,11 @@ Dokumentpfad und aufgelösten Ref aufgelöst. Nur explizit zugelassene HTTPS-Zie
 werden eingebettet oder verlinkt. Tests decken XSS, Traversal, manipulierte
 Protokolle und externe Bildziele ab.
 
-## Cache und Ausfälle
+## Cache, Ausfälle und Refresh
 
-Die Wahl zwischen Dateisystem und Datenbank erfolgt nach Prüfung der Hosting-
-Eigenschaften. Der Cache speichert normalisierte Daten, ETag, Abrufzeit,
-TTL, maximale Stale-Dauer und Snapshot-Identität pro Ressource, Projekt und
-Parameter. TTL und maximal erlaubte Stale-Dauer sind konfigurierbar und vor
-Betrieb anhand tatsächlicher Anforderungen festzulegen.
-
-Pro Cache-Key verhindert ein begrenzter exklusiver Lock einen Stampede. Das
-Schreiben erfolgt atomar. Bei ETag wird `If-None-Match` gesendet. Ein 304
-aktualisiert die Prüffrist, behält aber die bestätigten Daten. Erfolgreiche
-Antworten ersetzen den Cache erst nach vollständiger Validierung. Bei Timeout,
-GitHub-Fehler, Rate-Limit oder gescheitertem Refresh bleibt der letzte gültige
-Stand erhalten und wird innerhalb der konfigurierten Stale-Grenze mit
-`stale: true` ausgeliefert. Ohne nutzbaren Cache folgt ein einheitlicher
-503-Fehler. Eine fehlerhafte Antwort darf einen gültigen Cache nicht löschen.
-
-`Retry-After` und GitHub-Rate-Limit-Reset bestimmen die früheste erneute
-Anfrage. Sekundäre Limits erfordern begrenztes exponentielles Backoff.
-Upstream-Abrufe werden kontrolliert und nicht gleichzeitig für jede
-Seitenansicht ausgelöst. Verlauf und große Vergleiche werden paginiert und
-zwischengespeichert.
-
-## Authentifizierter Refresh
-
-M4 spezifiziert vor Implementierung ein vollständiges, versioniertes Wire-
-Format mit kanonischer Bytefolge und Testvektoren. Es enthält mindestens UTC-
-Zeitstempel, allowlisted Repository, Release-Tag und eindeutige Event-ID.
-HMAC-SHA256 wird über exakt diese Bytefolge gebildet und mittels konstantem
-Vergleich geprüft. Body-Größe, Repository, Tag, Zeitfenster und Rate werden
-begrenzt. Event-IDs werden für ein begrenztes Fenster dauerhaft und atomar
-reserviert, damit parallele Wiederholungen abgewiesen werden. Storage-Ausfall
-führt zu Ablehnung. Ablehnungen verraten keine Secrets.
-
-Nach erfolgreicher Authentifizierung und Replayschutz wird nur das betroffene
-Projekt invalidiert oder zur Aktualisierung markiert. Der letzte bestätigte
-Stand bleibt bei fehlgeschlagenem erneuten Abruf verfügbar. Die Antwort
-unterscheidet angenommene Invalidierung und tatsächlich erfolgreichen Abruf.
-
-Der Aufruf erfolgt in einer später gesondert beauftragten Owner-Änderung nach
-erfolgreich publiziertem GitHub Release. Fehlgeschlagener Refresh darf den
-bereits erfolgten Release standardmäßig nicht als fehlgeschlagen markieren.
-Weder ein Query-String-Secret noch ein unimplementierter GitHub-Webhook gilt
-als Authentifizierung.
+Der [Dateicache- und Refresh-Vertrag](cache-refresh-v1.md) hält den
+implementierten lokalen Stand und die HTTP-Schnittstelle fest. Der
+Aufruf aus Plugin-Release-Workflows ist eine gesonderte Owner-Änderung.
 
 ## Offene Betriebsentscheidungen
 

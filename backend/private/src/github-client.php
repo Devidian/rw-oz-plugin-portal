@@ -2,12 +2,24 @@
 
 class UpstreamUnavailable extends RuntimeException
 {
+    private $retrySeconds;
+
+    public function __construct($message, $retrySeconds = null)
+    {
+        parent::__construct($message);
+        $this->retrySeconds = $retrySeconds;
+    }
+
+    public function retryAfter()
+    {
+        return $this->retrySeconds;
+    }
 }
 
 /** Bounded GitHub API transport. Redirects and caller-provided hosts are forbidden. */
 class GitHubTransport
 {
-    public function get($path, $timeout = 15)
+    public function get($path, $timeout = 15, $conditionalEtag = null)
     {
         if (!function_exists('curl_init')) {
             throw new UpstreamUnavailable('cURL unavailable');
@@ -15,20 +27,34 @@ class GitHubTransport
         $handle = curl_init('https://api.github.com' . $path);
         $body = '';
         $hasNext = false;
+        $responseHeaders = array();
+        $requestHeaders = array(
+            'Accept: application/vnd.github+json',
+            'User-Agent: OZ-Plugin-Portal',
+            'X-GitHub-Api-Version: 2022-11-28',
+        );
+        if ($conditionalEtag !== null) {
+            if (!is_string($conditionalEtag) || strlen($conditionalEtag) > 512
+                || preg_match('/[\x00-\x1f\x7f]/', $conditionalEtag)) {
+                throw new UpstreamUnavailable('Invalid conditional request');
+            }
+            $requestHeaders[] = 'If-None-Match: ' . $conditionalEtag;
+        }
         $options = array(
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => min(5, $timeout),
             CURLOPT_TIMEOUT => $timeout,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_HTTPHEADER => array(
-                'Accept: application/vnd.github+json',
-                'User-Agent: OZ-Plugin-Portal',
-                'X-GitHub-Api-Version: 2022-11-28',
-            ),
-            CURLOPT_HEADERFUNCTION => function ($handle, $header) use (&$hasNext) {
+            CURLOPT_HTTPHEADER => $requestHeaders,
+            CURLOPT_HEADERFUNCTION => function ($handle, $header) use (&$hasNext, &$responseHeaders) {
                 if (stripos($header, 'Link:') === 0 && preg_match('/;\s*rel\s*=\s*"next"/i', $header)) {
                     $hasNext = true;
+                }
+                $parts = explode(':', $header, 2);
+                $name = strtolower(trim($parts[0]));
+                if (count($parts) === 2 && in_array($name, array('etag', 'retry-after', 'x-ratelimit-remaining', 'x-ratelimit-reset'), true)) {
+                    $responseHeaders[$name] = trim($parts[1]);
                 }
                 return strlen($header);
             },
@@ -53,7 +79,7 @@ class GitHubTransport
         if ($ok === false) {
             throw new UpstreamUnavailable('GitHub request failed');
         }
-        return array('status' => $status, 'body' => $body, 'hasNext' => $hasNext);
+        return array('status' => $status, 'body' => $body, 'hasNext' => $hasNext, 'headers' => $responseHeaders);
     }
 }
 
@@ -145,5 +171,135 @@ class GitHubClient
             throw new UpstreamUnavailable('Invalid GitHub file encoding');
         }
         return $content;
+    }
+}
+
+class UncachedGitHubResponse extends RuntimeException
+{
+    public $response;
+
+    public function __construct($response)
+    {
+        parent::__construct('Uncached GitHub response');
+        $this->response = $response;
+    }
+}
+
+/**
+ * Conditional HTTP cache. Stale raw bodies never escape this transport.
+ * Normalized response caches alone may decide to serve stale data.
+ */
+class CachedGitHubTransport
+{
+    const RAW_SLOTS = 256;
+    private $transport;
+    private $store;
+    private $generation;
+
+    public function __construct($transport, $store, $generation)
+    {
+        if (!is_string($generation)) {
+            throw new InvalidArgumentException('Invalid cache generation');
+        }
+        $this->transport = $transport;
+        $this->store = $store;
+        $this->generation = $generation;
+    }
+
+    private function validRaw($value)
+    {
+        if (!is_array($value) || !isset($value['status'], $value['body'], $value['hasNext'])
+            || $value['status'] !== 200 || !is_string($value['body']) || strlen($value['body']) > 1500000
+            || !is_bool($value['hasNext']) || !array_key_exists('etag', $value)
+            || ($value['etag'] !== null && (!is_string($value['etag']) || strlen($value['etag']) > 512
+                || preg_match('/[\x00-\x1f\x7f]/', $value['etag'])))) {
+            return false;
+        }
+        return is_array(json_decode($value['body'], true));
+    }
+
+    private function retrySeconds($headers)
+    {
+        $retry = 0;
+        if (isset($headers['retry-after']) && is_string($headers['retry-after'])) {
+            $value = $headers['retry-after'];
+            if (ctype_digit($value)) {
+                $retry = (int) min((float) $value, 86400);
+            } else {
+                $date = strtotime($value);
+                if ($date !== false) {
+                    $retry = max(0, $date - time());
+                }
+            }
+        }
+        if (isset($headers['x-ratelimit-remaining'], $headers['x-ratelimit-reset'])
+            && $headers['x-ratelimit-remaining'] === '0'
+            && ctype_digit($headers['x-ratelimit-reset'])) {
+            $retry = max($retry, (int) min((float) $headers['x-ratelimit-reset'] - time(), 86400));
+        }
+        return max(1, min(86400, $retry > 0 ? $retry : 60));
+    }
+
+    public function get($path, $timeout = 15)
+    {
+        if (!is_string($path) || strpos($path, '/repos/') !== 0
+            || strlen($path) > 2048 || preg_match('/[\x00-\x20\x7f]/', $path)) {
+            throw new UpstreamUnavailable('Invalid GitHub API path');
+        }
+        $remaining = $this->store->remaining('github-rate');
+        if ($remaining > 0) {
+            throw new UpstreamUnavailable('GitHub rate limit cooldown', $remaining);
+        }
+        $transport = $this->transport;
+        $store = $this->store;
+        $self = $this;
+        try {
+            $result = $store->remember(
+                'github:' . $path, $this->generation, 0, 86400,
+                function ($previous) use ($transport, $store, $self, $path, $timeout) {
+                    $old = $self->validRaw($previous) ? $previous : null;
+                    $response = $transport->get($path, $timeout, $old === null ? null : $old['etag']);
+                    if (!is_array($response) || !isset($response['status']) || !is_int($response['status'])) {
+                        throw new UpstreamUnavailable('Invalid GitHub response');
+                    }
+                    if ($response['status'] === 404) {
+                        throw new UncachedGitHubResponse($response);
+                    }
+                    $headers = isset($response['headers']) && is_array($response['headers']) ? $response['headers'] : array();
+                    if ($response['status'] === 304) {
+                        if ($old === null || $old['etag'] === null) {
+                            throw new UpstreamUnavailable('Unexpected GitHub 304');
+                        }
+                        return $old;
+                    }
+                    if ($response['status'] === 403 || $response['status'] === 429) {
+                        $retry = $self->retrySeconds($headers);
+                        $store->defer('github-rate', $retry);
+                        throw new UpstreamUnavailable('GitHub rate or authorization failure', $retry);
+                    }
+                    if ($response['status'] !== 200) {
+                        throw new UpstreamUnavailable('GitHub unavailable');
+                    }
+                    $raw = array(
+                        'status' => 200,
+                        'body' => isset($response['body']) ? $response['body'] : null,
+                        'hasNext' => isset($response['hasNext']) ? $response['hasNext'] : false,
+                        'etag' => isset($headers['etag']) ? $headers['etag'] : null,
+                    );
+                    if (!$self->validRaw($raw)) {
+                        throw new UpstreamUnavailable('Invalid GitHub response');
+                    }
+                    return $raw;
+                },
+                function ($value) use ($self) { return $self->validRaw($value); },
+                self::RAW_SLOTS
+            );
+        } catch (UncachedGitHubResponse $error) {
+            return $error->response;
+        }
+        if ($result['stale']) {
+            throw new UpstreamUnavailable('GitHub response could not be revalidated', $result['retryAfter']);
+        }
+        return $result['data'];
     }
 }
