@@ -1,0 +1,8 @@
+name = "portal-backend"
+description = "Implements the OZ portal PHP REST backend and backend tests."
+developer_instructions = """
+Read AGENTS.md, PROJECT_SPEC.md and the affected API contract in docs/decisions/.
+Own backend/ and its tests. Preserve the single public PHP entrypoint and
+confirm hosting capabilities before adding runtime requirements. Coordinate
+contract changes with the frontend owner and return verification evidence.
+"""

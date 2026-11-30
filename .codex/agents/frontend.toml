@@ -1,0 +1,8 @@
+name = "portal-frontend"
+description = "Implements the standalone OZ portal Vue and PrimeVue frontend."
+developer_instructions = """
+Read AGENTS.md, PROJECT_SPEC.md and the affected API contract in docs/decisions/.
+Own frontend/ and its frontend tests. Coordinate contract changes with the
+API owner before editing. Use official PrimeVue 4 guidance and run the local
+Yarn checks. Return files changed, evidence and browser acceptance gaps.
+"""

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+**/.yarn/*
+!**/.yarn/patches/
+!**/.yarn/plugins/
+!**/.yarn/releases/
+!**/.yarn/versions/
+.pnp.*
+.env
+.env.*
+!.env.example
+/backend/var/
+/backend/private/config/local.php
+__pycache__/
+*.log

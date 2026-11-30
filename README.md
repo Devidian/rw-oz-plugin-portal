@@ -1,0 +1,65 @@
+# OZ Plugin Portal
+
+Eigenständiges Webprojekt für die öffentliche Dokumentation und Releases von
+Rising-World-Plugins des Omega-Zirkels. Der lokale Katalog-Durchstich besteht
+aus einer Vue-3-Anwendung mit PrimeVue 4 und einer PHP-JSON-API.
+
+## Lokal starten
+
+Voraussetzungen sind Node 24 mit Corepack, PHP mit JSON und Python 3 für
+die PHP-HTTP-Tests. Die PHP-Version für den späteren Betrieb richtet sich
+nach dem Domain-Webhandler. Der Katalog ist standardmäßig leer.
+
+Zwei Terminals im Repository starten:
+
+```bash
+OZ_PORTAL_EXAMPLES=1 php -S 127.0.0.1:8081 -t backend/public
+```
+
+```bash
+cd frontend
+corepack yarn install --immutable
+corepack yarn dev
+```
+
+Vite zeigt die lokale URL an und leitet `/php/` an PHP weiter. Mit
+`PORTAL_PHP_PROXY` lässt sich bei Bedarf der Ziel-Host für diesen lokalen
+Proxy setzen. Das Beispielprojekt ist als Beispiel gekennzeichnet und
+öffnet sich auch direkt unter `/plugins/beispiel-plugin`. Ohne
+`OZ_PORTAL_EXAMPLES=1` zeigt die App den leeren Katalog.
+
+```bash
+curl 'http://127.0.0.1:8081/php/rest.php?resource=projects'
+```
+
+## Prüfen
+
+```bash
+find backend -name '*.php' -print0 | xargs -0 -n 1 php -l
+python3 backend/tests/test_api.py
+
+cd frontend
+corepack yarn lint
+corepack yarn typecheck
+corepack yarn test
+corepack yarn build
+```
+
+Die PHP-Tests starten eigene lokale Server. Der Vite-Build liegt in
+`frontend/dist/`. In der Zielumgebung besteht der Webroot aus dem statischen
+Build und dem öffentlichen Einstieg `php/rest.php`. Die PHP-Konfiguration
+und Implementierung unter `backend/private/` brauchen einen gegen HTTP
+abgeschirmten Speicherort, der vom Einstieg erreichbar ist. Die endgültige
+Pfadzuordnung und der SPA-Fallback hängen von der Hosting-Prüfung ab.
+
+## Spezifikation und Zuständigkeiten
+
+- [Funktionale Anforderungen und Hosting-Ziel](PROJECT_SPEC.md)
+- [Agent-Konventionen](AGENTS.md)
+- [Pläne und Entscheidungen](PLANS.md)
+- [Katalogvertrag](docs/decisions/catalog-api-v1.md)
+
+Die Plugin-Owner pflegen ihre Quelldokumente und Releases in GitHub. Die
+Portal-Roadmap verfolgt deren spätere Einbindung sowie STRATO-Abnahme und
+Rollback. Initialisierung und lokale Entwicklung benötigen weder Zugang
+zu STRATO noch GitHub-Secrets.

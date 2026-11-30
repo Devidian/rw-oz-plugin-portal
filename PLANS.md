@@ -1,0 +1,10 @@
+# Portal-Pläne
+
+- [Aktive Initialisierung und lokaler Durchstich](docs/active/initialisierung.md)
+- [Roadmap M0–M5](docs/roadmaps/portal.md)
+- [Entscheidungen und Verträge](docs/decisions/)
+- [Übergaben](docs/handoff/)
+- [Repository-Konventionen](docs/policies/repository-policy.md)
+
+Aktive Pläne halten Ziel, Ownership, Abhängigkeiten, Risiken, Rückfallweg,
+Prüfungen und Arbeitsschritte fest.
