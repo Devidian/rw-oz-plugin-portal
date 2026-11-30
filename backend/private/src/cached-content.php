@@ -12,7 +12,7 @@ class CachedContent
     private $content;
     private $releases;
 
-    public function __construct($catalog, $slug, $cache, $generation, $policies)
+    public function __construct($catalog, $slug, $cache, $generation, $policies, $githubToken)
     {
         $this->catalog = $catalog;
         $this->slug = $slug;
@@ -21,15 +21,16 @@ class CachedContent
         $this->policies = $policies;
 
         $repository = $catalog->repository($slug);
-        $identity = array('portal-content-v1', $repository, $catalog->find($slug));
+        $transport = new GitHubTransport($repository === null ? null : $githubToken);
+        $quotaScope = $transport->quotaScope();
+        $identity = array('portal-content-v1', $repository, $catalog->find($slug), $quotaScope);
         foreach (array('overview', 'installation', 'readme', 'metadata') as $type) {
             $identity[] = $catalog->path($slug, $type);
         }
         $this->identity = hash('sha256', json_encode($identity));
-        $transport = new GitHubTransport();
         $client = new GitHubClient($cache === null
             ? $transport
-            : new CachedGitHubTransport($transport, $cache, $generation));
+            : new CachedGitHubTransport($transport, $cache, $generation, $quotaScope));
         $this->content = new ContentService($client, $catalog);
         $this->releases = new ReleaseService($client, $repository);
     }

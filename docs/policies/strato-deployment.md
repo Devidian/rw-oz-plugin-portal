@@ -44,12 +44,21 @@ folgenden Schlüsseln. Sie bleibt separat vom Paket und vom Git-Checkout.
 | `projects` | Freigegebene Katalogeinträge mit `slug`, `displayName`, `summary`, `example => false` und bestätigtem `repository` im Format `owner/repo` |
 | `cacheDirectory` | Optionaler absoluter privater Pfad. Beim Ziel-Layout liegt der Standard unter `risingworld/plugins-data`. |
 | `refreshSecret` | Optionaler geheimer Wert für HMAC-SHA256. Fehlt der Schlüssel, wird `OZ_PORTAL_REFRESH_SECRET` verwendet. Ohne Secret bleibt der Refresh deaktiviert. |
+| `githubToken` | Optionaler GitHub-Lese-Token. Fehlt der Schlüssel, wird `OZ_PORTAL_GITHUB_TOKEN` verwendet. Für die ausgewählten Repositories genügen lesende Metadata- und Contents-Rechte. |
 
 Die bestätigte Vorschau-Stichprobe umfasst OZ Tools, OZ GPS und OZ Marketplace.
 Die vollständige öffentliche Auswahlliste wird vor Veröffentlichung festgelegt.
 Ein Release-Workflow erhält den HMAC-Schlüssel erst im eigenen freigegebenen
 Integrationsschritt. Der [Refresh-Vertrag](../decisions/cache-refresh-v1.md)
 beschreibt Format und Statuscodes.
+
+Die anonyme GitHub-Quote auf STRATO gilt für die gemeinsame ausgehende IP.
+Wenn sie ausgeschöpft ist, kann der Betreiber einen dedizierten
+Lese-Token in der privaten Konfiguration bereitstellen. Der Token und
+das HMAC-Secret bleiben außerhalb von Git, Paket und Webroot. Nach einem
+Token-Wechsel werden GitHub-Cache und Sperrfristen für die neue
+Konfiguration getrennt geführt.
+[GitHub-Authentifizierung](https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api) · [GitHub-Quoten](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
 
 ## Prüfen vor dem ersten Upload
 

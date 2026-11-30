@@ -93,7 +93,7 @@ shutil.copytree(stage / 'private', installroot / 'plugins-private')
 phpport = port()
 env = os.environ.copy()
 for name in ('OZ_PORTAL_EXAMPLES', 'OZ_PORTAL_GITHUB_PREVIEW', 'OZ_PORTAL_PRIVATE_DIR',
-             'OZ_PORTAL_CACHE_DIR', 'OZ_PORTAL_REFRESH_SECRET'):
+             'OZ_PORTAL_CACHE_DIR', 'OZ_PORTAL_REFRESH_SECRET', 'OZ_PORTAL_GITHUB_TOKEN'):
     env.pop(name, None)
 proc = subprocess.Popen(['php', '-S', f'127.0.0.1:{phpport}', '-t', str(installroot / 'plugins')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:

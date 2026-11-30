@@ -19,20 +19,34 @@ class UpstreamUnavailable extends RuntimeException
 /** Bounded GitHub API transport. Redirects and caller-provided hosts are forbidden. */
 class GitHubTransport
 {
-    public function get($path, $timeout = 15, $conditionalEtag = null)
+    private $token;
+
+    public function __construct($token = null)
     {
-        if (!function_exists('curl_init')) {
-            throw new UpstreamUnavailable('cURL unavailable');
+        if ($token === false || $token === '') {
+            $token = null;
         }
-        $handle = curl_init('https://api.github.com' . $path);
-        $body = '';
-        $hasNext = false;
-        $responseHeaders = array();
+        if ($token !== null && (!is_string($token) || !preg_match('/\A[A-Za-z0-9_.-]{1,512}\z/D', $token))) {
+            throw new RuntimeException('Invalid GitHub token configuration');
+        }
+        $this->token = $token;
+    }
+
+    public function quotaScope()
+    {
+        return $this->token === null ? 'anonymous' : hash('sha256', $this->token);
+    }
+
+    private function requestHeaders($conditionalEtag)
+    {
         $requestHeaders = array(
             'Accept: application/vnd.github+json',
             'User-Agent: OZ-Plugin-Portal',
             'X-GitHub-Api-Version: 2022-11-28',
         );
+        if ($this->token !== null) {
+            $requestHeaders[] = 'Authorization: Bearer ' . $this->token;
+        }
         if ($conditionalEtag !== null) {
             if (!is_string($conditionalEtag) || strlen($conditionalEtag) > 512
                 || preg_match('/[\x00-\x1f\x7f]/', $conditionalEtag)) {
@@ -40,6 +54,19 @@ class GitHubTransport
             }
             $requestHeaders[] = 'If-None-Match: ' . $conditionalEtag;
         }
+        return $requestHeaders;
+    }
+
+    public function get($path, $timeout = 15, $conditionalEtag = null)
+    {
+        if (!function_exists('curl_init')) {
+            throw new UpstreamUnavailable('cURL unavailable');
+        }
+        $requestHeaders = $this->requestHeaders($conditionalEtag);
+        $handle = curl_init('https://api.github.com' . $path);
+        $body = '';
+        $hasNext = false;
+        $responseHeaders = array();
         $options = array(
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => min(5, $timeout),
@@ -195,8 +222,9 @@ class CachedGitHubTransport
     private $transport;
     private $store;
     private $generation;
+    private $quotaScope;
 
-    public function __construct($transport, $store, $generation)
+    public function __construct($transport, $store, $generation, $quotaScope = 'anonymous')
     {
         if (!is_string($generation)) {
             throw new InvalidArgumentException('Invalid cache generation');
@@ -204,6 +232,7 @@ class CachedGitHubTransport
         $this->transport = $transport;
         $this->store = $store;
         $this->generation = $generation;
+        $this->quotaScope = $quotaScope;
     }
 
     private function validRaw($value)
@@ -246,7 +275,8 @@ class CachedGitHubTransport
             || strlen($path) > 2048 || preg_match('/[\x00-\x20\x7f]/', $path)) {
             throw new UpstreamUnavailable('Invalid GitHub API path');
         }
-        $remaining = $this->store->remaining('github-rate');
+        $rateKey = 'github-rate:' . $this->quotaScope;
+        $remaining = $this->store->remaining($rateKey);
         if ($remaining > 0) {
             throw new UpstreamUnavailable('GitHub rate limit cooldown', $remaining);
         }
@@ -255,8 +285,8 @@ class CachedGitHubTransport
         $self = $this;
         try {
             $result = $store->remember(
-                'github:' . $path, $this->generation, 0, 86400,
-                function ($previous) use ($transport, $store, $self, $path, $timeout) {
+                'github:' . $this->quotaScope . ':' . $path, $this->generation, 0, 86400,
+                function ($previous) use ($transport, $store, $self, $path, $timeout, $rateKey) {
                     $old = $self->validRaw($previous) ? $previous : null;
                     $response = $transport->get($path, $timeout, $old === null ? null : $old['etag']);
                     if (!is_array($response) || !isset($response['status']) || !is_int($response['status'])) {
@@ -274,7 +304,7 @@ class CachedGitHubTransport
                     }
                     if ($response['status'] === 403 || $response['status'] === 429) {
                         $retry = $self->retrySeconds($headers);
-                        $store->defer('github-rate', $retry);
+                        $store->defer($rateKey, $retry);
                         throw new UpstreamUnavailable('GitHub rate or authorization failure', $retry);
                     }
                     if ($response['status'] !== 200) {

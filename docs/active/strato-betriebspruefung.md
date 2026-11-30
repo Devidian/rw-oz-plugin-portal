@@ -20,8 +20,9 @@ Aufgaben der jeweiligen Repository-Owner.
   Portal prüfen.
 - [ ] Aktive Domain-Zuordnung und PHP-Webhandler für den Zielordner
   bestätigen.
-- [ ] Freigegebene Repository-Allowlist und privaten Pfad auf STRATO
-  bestätigen. Erstveröffentlichung gesondert freigeben.
+- [x] Erstveröffentlichung mit OZ Tools, OZ GPS und OZ Marketplace freigeben.
+- [ ] Private Pfade, HTTPS-Rewrite und GitHub-Zugriff mit dem aktiven
+  Webhandler prüfen, anschließend die freigegebene Version veröffentlichen.
 
 ## STRATO-Bestand
 
@@ -48,6 +49,18 @@ Unterstützung gilt hierfür als Hinweis.
 [Paketlayout, Abnahme und Rückfall](../policies/strato-deployment.md)
 beschreiben die Voraussetzungen und Prüfschritte. Die lesende Prüfung
 und die lokalen Tests bilden den aktuellen Stand.
+
+Der Betreiber hat die Erstveröffentlichung mit der dreiteiligen Allowlist
+freigegeben. Das Paket mit dieser lokalen Konfiguration startete und
+konnte die drei öffentlichen READMEs abrufen. Beim erneuten STRATO-Check
+zeigte die Domain weiterhin die Reservierungsseite. Der Katalogpfad
+lieferte HTTP 404. Die interne Zuordnung auf `/risingworld/plugins/`
+steht im Kundenlogin aus.
+
+STRATOs PHP-CGI 8.4.28 hat die Paketdateien über STDIN ohne Dateiablage
+syntaktisch geprüft. Die ausgehende STRATO-Shell erreichte GitHub.
+Die anonyme Quote stand bei der Prüfung bei null. Ein optionaler dedizierter
+GitHub-Lese-Token kann über die private Konfiguration bereitgestellt werden.
 
 ## Validierung des Pakets
 

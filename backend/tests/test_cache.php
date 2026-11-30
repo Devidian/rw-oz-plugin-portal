@@ -45,6 +45,22 @@ class CacheFixtureTransport
 $directory = sys_get_temp_dir() . '/oz-cache-test-' . getmypid() . '-' . mt_rand();
 $store = new CacheStore($directory);
 try {
+    $token = 'fixture-token-for-headers-only';
+    $authenticated = new GitHubTransport($token);
+    $headers = new ReflectionMethod('GitHubTransport', 'requestHeaders');
+    $headers->setAccessible(true);
+    checkCache(in_array('Authorization: Bearer ' . $token, $headers->invoke($authenticated, '"fixture"'), true),
+        'Configured token must be sent as a bearer header');
+    checkCache(!in_array('Authorization: Bearer ' . $token, $headers->invoke(new GitHubTransport(), null), true),
+        'Anonymous transport must not emit that bearer header');
+    $invalidTokenRejected = false;
+    try {
+        new GitHubTransport("invalid\nvalue");
+    } catch (RuntimeException $expected) {
+        $invalidTokenRejected = true;
+    }
+    checkCache($invalidTokenRejected, 'GitHub token must be usable as a single header value');
+
     $public = $directory . '/public';
     $private = $directory . '/private-cache';
     mkdir($public, 0700);
@@ -160,6 +176,10 @@ try {
     $before = $transport->calls;
     $error = expectCacheUnavailable(function () use ($cached, $otherPath) { $cached->get($otherPath); }, 'Global rate cooldown');
     checkCache($transport->calls === $before && $error->retryAfter() > 0, 'Rate limit applies across keys');
+    $transport->responses[$otherPath] = array(array('status' => 200, 'body' => '{}', 'hasNext' => false));
+    $credentialScope = new CachedGitHubTransport($transport, $store, 'v1', $authenticated->quotaScope());
+    checkCache($credentialScope->get($otherPath)['status'] === 200 && $transport->calls === $before + 1,
+        'Anonymous rate limit must not block a separately configured credential');
 
     $rateStore = new CacheStore($directory . '/primary');
     $rateTransport = new CacheFixtureTransport();

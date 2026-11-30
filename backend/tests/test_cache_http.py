@@ -57,6 +57,7 @@ return array(
         environment.pop("OZ_PORTAL_CACHE_DIR", None)
         environment.pop("OZ_PORTAL_PRIVATE_DIR", None)
         environment.pop("OZ_PORTAL_REFRESH_SECRET", None)
+        environment.pop("OZ_PORTAL_GITHUB_TOKEN", None)
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
             port = listener.getsockname()[1]

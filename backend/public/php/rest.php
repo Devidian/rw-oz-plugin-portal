@@ -166,7 +166,7 @@ try {
         $generation = (new RefreshService($storage, ''))->generation($slug);
         $policies = $settings['policies'];
     }
-    $content = new CachedContent($catalog, $slug, $cache, $generation, $policies);
+    $content = new CachedContent($catalog, $slug, $cache, $generation, $policies, $runtime['githubToken']);
     if ($resource === 'document') {
         $result = $content->document($_GET['type']);
     } elseif ($resource === 'releases' || $resource === 'patchnotes') {
