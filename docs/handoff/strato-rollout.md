@@ -1,5 +1,33 @@
 # Erstveröffentlichung auf STRATO
 
+## Katalog- und UI-Rollout vom 30. November 2026
+
+Der freigegebene Stand `c4d639d` ist auf der Portal-Domain aktiv. Der
+Drei-Projekte-Override wurde aus `plugins-private/config/local.php`
+entfernt. Der Vergleich mit der Sicherung bestätigte alle übrigen
+Konfigurationswerte. Cache und Replay-Zustand liegen weiterhin im
+separaten Datenverzeichnis.
+
+Die 24 Paketdateien wurden auf STRATO mit dem Manifest abgeglichen.
+HTTPS lieferte alle 16 Katalogeinträge und deren GitHub-READMEs.
+Die aktuelle ZIP-Datei wurde für OZ GPS, OZ Factions und OZ Service NPC
+über die API geprüft. Chromium bestätigte Banner, Logo, Theme- und
+Sprachwechsel, die zweisprachige Installation, direkte Projektlinks und
+die Ansicht am Desktop und auf Mobilgeräten. Der signierte Refresh
+lieferte HTTP 202 und die Wiederholung HTTP 401.
+
+Ein HTTPS-Messpaar für GPS-Patchnotes ergab 4,44 Sekunden für den ersten
+Abruf, 0,24 Sekunden für die Wiederholung und 0,25 Sekunden für die
+Folgeseite. Vorhandene Zwischenspeicher wurden dafür beibehalten.
+
+Die Sicherung einschließlich Rückfallskript liegt unter
+`risingworld/plugins-private/.rollouts/c4d639d-20261130182409/`.
+Das Skript stellt den bisherigen Einstieg, Code und den
+Drei-Projekte-Override wieder her. Die versionierten Frontend-Assets
+beider Stände bleiben für laufende Browsersitzungen verfügbar.
+
+## Ursprünglicher Rollout
+
 Am 30. November 2026 wurde der Portal-Stand `f4cc707` nach Freigabe auf
 [https://rw-plugins.omega-zirkel.de/](https://rw-plugins.omega-zirkel.de/)
 bereitgestellt. Die Domain ist intern `risingworld/plugins` zugeordnet.

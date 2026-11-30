@@ -12,6 +12,7 @@ die Quelle für ihre technischen Anforderungen und Releases.
 - [x] Öffentliches Repository-Inventar in Vorschau und Paket ausliefern.
 - [x] Cache-Zugriff, Pagination und Aktualisierung nach Refresh prüfen.
 - [x] Frontend- und PHP-Checks sowie das vollständige lokale Paket prüfen.
+- [x] Freigegebenen Stand auf STRATO veröffentlichen und live abnehmen.
 
 ## Katalog und Installation
 
@@ -74,10 +75,7 @@ Apache-/PHP-Pakettest bestanden.
 
 ## Rollout und Rückfall
 
-Die Paket-Allowlist bildet den freigegebenen Katalog ab. Eine im privaten
-`config/local.php` ausdrücklich gesetzte Projektliste hat weiterhin
-Vorrang. Beim nächsten genehmigten Deployment muss der bestehende
-Drei-Projekte-Override entfallen, damit die Paket-Allowlist wirksam wird.
-Die privaten GitHub- und Refresh-Zugangsdaten bleiben in dieser Datei.
-Der [STRATO-Plan](../policies/strato-deployment.md) beschreibt Rückfall
-und Prüfung der Zielpfade.
+Beim freigegebenen Rollout wurde der Drei-Projekte-Override aus der
+privaten Laufzeitkonfiguration entfernt. Die Paket-Allowlist gilt live.
+Der [Rollout-Nachweis](../handoff/strato-rollout.md) hält die
+HTTPS-Abnahme, die Live-Messung und den Rückfallpfad fest.
