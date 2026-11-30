@@ -2,8 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
+import HistoryList from '../components/history-list.vue'
 import { ApiError, getDocument, getProject } from '../services/api'
-import { renderMarkdown, safeExternalUrl } from '../services/markdown'
+import { renderMarkdown, safeExternalUrl, safeProjectUrl } from '../services/markdown'
 import type { ApiResponse, DocumentType, Project, ProjectDocument } from '../interfaces/project'
 
 const props = defineProps<{ slug: string, section?: string }>()
@@ -33,7 +34,9 @@ const html = computed(() => document.value?.data.markdown && project.value
   : '')
 const sourceUrl = computed(() => safeExternalUrl(document.value?.data.sourceUrl))
 const repositoryUrl = computed(() => safeExternalUrl(project.value?.repositoryUrl))
-const releaseUrl = computed(() => safeExternalUrl(project.value?.latestStableRelease?.url))
+const releaseUrl = computed(() => project.value?.latestStableRelease
+  ? safeProjectUrl(project.value.latestStableRelease.url, project.value.repositoryUrl, 'release')
+  : null)
 
 async function loadProject() {
   const current = ++projectRequest
@@ -109,8 +112,9 @@ watch([() => props.slug, currentType], loadDocument, { immediate: true })
             </p>
           </template>
         </template>
-        <p v-else>Dieser Bereich wird in einem späteren Schritt verfügbar.</p>
+        <HistoryList v-else :slug="slug" :repository-url="project.repositoryUrl" :kind="section === 'patchnotes' ? 'patchnotes' : 'releases'" />
       </div>
+      <div v-if="section === 'installation'" class="detail-panel"><h2>Releases und Downloads</h2><HistoryList :slug="slug" :repository-url="project.repositoryUrl" kind="installation" /></div>
       <div v-if="!section || section === 'installation'" class="detail-panel">
         <h2>Projektinformationen</h2>
         <dl class="metadata">

@@ -69,3 +69,6 @@ h2 { font-size: 1.22rem; margin: 0; }
 .markdown td, .markdown th { border: 1px solid var(--p-surface-300); padding: 8px; }
 .document-note { color: var(--p-surface-500); font-size: .85rem; }
 @media (prefers-color-scheme: dark) { .markdown pre { background: var(--p-surface-800); } }
+.history-entry { border-top: 1px solid var(--p-surface-200); padding: 18px 0; margin-top: 18px; }
+.history-entry h3 { margin: 0; }
+.history-entry ul { padding-left: 1.3rem; line-height: 1.7; }

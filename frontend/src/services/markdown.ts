@@ -74,3 +74,16 @@ export function renderMarkdown(markdown: string, document: ProjectDocument, repo
     FORBID_ATTR: ['style'],
   })
 }
+
+/** Only release, asset and commit URLs from the configured repository are clickable. */
+export function safeProjectUrl(value: string, repositoryUrl: string | null, kind: 'release' | 'asset' | 'commit'): string | null {
+  const safe = safeExternalUrl(value)
+  const repository = repositoryPath(repositoryUrl)
+  if (!safe || !repository) return null
+  const url = new URL(safe)
+  if (url.hostname !== 'github.com' || url.search || url.hash) return null
+  const prefix = kind === 'release' ? 'releases/tag/' : kind === 'asset' ? 'releases/download/' : 'commit/'
+  const pathPrefix = `/${repository}/${prefix}`
+  if (!url.pathname.startsWith(pathPrefix) || url.pathname.length === pathPrefix.length) return null
+  return safe
+}

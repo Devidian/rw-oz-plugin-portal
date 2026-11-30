@@ -12,6 +12,7 @@ GitHub-Ingestion und Hosting-Freigaben ein.
 
 - [Katalog](modules/catalog.md) — Vue-Navigation und PHP-REST-Katalog
 - [GitHub-Dokumente](modules/github-documents.md) — Inhaltsabruf, Metadaten und Markdown-Darstellung
+- [Releases und Patch Notes](modules/release-history.md) — Download-Assets und Tag-Grenzen
 
 ## Build and tests
 

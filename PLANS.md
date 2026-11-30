@@ -1,6 +1,7 @@
 # Portal-Pläne
 
-- [Aktive GitHub-Dokumentintegration](docs/active/github-dokumente.md)
+- [Aktive Release- und Patch-Notes-Integration](docs/active/releases-und-patchnotes.md)
+- [GitHub-Dokumentintegration](docs/active/github-dokumente.md)
 - [Initialisierung und lokaler Durchstich](docs/active/initialisierung.md)
 - [Roadmap M0–M5](docs/roadmaps/portal.md)
 - [Entscheidungen und Verträge](docs/decisions/)

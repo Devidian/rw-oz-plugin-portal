@@ -1,7 +1,8 @@
 # Inhalts-API v1
 
-Der Vertrag umfasst GitHub-Dokumente und Projektmetadaten aus M2. Releases,
-Patch Notes, Cache und Refresh sind Folgemeilensteine. Der Rahmen und die Fehlercodes des
+Der Vertrag umfasst GitHub-Dokumente, Projektmetadaten, Releases und
+Patch Notes. Persistenter Cache und Refresh folgen in M4. Der Rahmen und
+die Fehlercodes des
 [Katalogvertrags](catalog-api-v1.md) gelten weiterhin. Alle Zeitstempel sind
 UTC nach RFC 3339, alle Felder sind verpflichtend, sofern hier nicht als
 optional bezeichnet. `null` bedeutet unbekannt oder nicht vorhanden.
@@ -25,7 +26,12 @@ laden kann. So verhindern Cache-Erneuerungen doppelte oder fehlende Einträge
 zwischen Seiten. `page` fehlt standardmäßig oder ist eine positive
 Dezimalzahl. Die Implementierung begrenzt Seitengrößen und Arbeit, setzt eine
 dokumentierte Obergrenze und gibt tatsächlich verwendete Werte zurück.
-Ungültige Parameter ergeben HTTP 400 `invalid_request`.
+Ungültige Parameter ergeben HTTP 400 `invalid_request`. Die lokale M3-API
+akzeptiert Seitennummern von 1 bis 10000 und verwendet Seitengröße 10.
+Ab Seite 2 ist der Snapshot der ersten Seite erforderlich. Snapshots beziehen
+sich auf die normalisierten Release-Metadaten oder die Patch-Gruppen des
+aktuellen Abrufs. Assets werden pro angeforderter Release-Seite getrennt
+abgerufen. Bis M4 hält der Server keine älteren Snapshots vor.
 
 Ohne nutzbaren Cache ergibt ein temporärer Upstream-Ausfall HTTP 503
 `upstream_unavailable` und gegebenenfalls einen `Retry-After`-Header.
@@ -39,7 +45,7 @@ den einzelnen Katalogeintrag um
 `repositoryUrl: string|null`, `status: string|null`,
 `category: string|null`, `compatibility: Compatibility|null`,
 `dependencies: Dependency[]|null` und
-`latestStableRelease: ReleaseSummary|null` erweitert. `null` bei
+`latestStableRelease: ReleaseSummary|null`. `null` bei
 `dependencies` bedeutet keine geprüfte Angabe, `[]` eine ausdrücklich
 leere gültige Liste. `Compatibility` enthält `game: string|null`,
 `gameVersions: string[]|null` und `javaVersions: string[]|null`.
@@ -83,6 +89,12 @@ erfunden. Die Reihenfolge ist absteigend nach tatsächlichem
 `publishedAt`, bei Gleichstand nach stabiler Release-ID. Nur veröffentlichte
 Releases erscheinen. Alle benötigten Upstream-Seiten und Asset-Seiten müssen
 für die tatsächlich ausgegebenen Daten berücksichtigt werden.
+Ein einzelner Abruf berücksichtigt bis zu 400 veröffentlichte Releases
+und bis zu 300 Assets je ausgegebenes Release. Wenn diese oder die
+Transportgrenzen eine vollständige Release-Seite verhindern, folgt
+HTTP 503. Für die Übersicht gilt das nach Veröffentlichungsdatum jüngste
+stabile Release. Eine Störung beim Release-Abruf setzt dessen Wert auf
+`null` und lässt erfolgreich geladene Projektmetadaten sichtbar.
 
 ## Release-basierte Patch Notes
 
@@ -103,8 +115,9 @@ Seiteneintrag, damit fehlende Grenzen nicht verschwinden. `hasMore`
 berücksichtigt beide Fälle.
 
 Releases werden nach Veröffentlichungszeit und stabiler ID sortiert.
-Für benachbarte Release-Tags wird der ältere Tag als Base und der neuere als
-Head über GitHubs Compare-Endpunkt aufgelöst. Die Ergebnisse werden vollständig
+Für benachbarte Release-Tags wird der aufgelöste Commit des älteren Tags
+als Base und der Commit des neueren Tags als Head an GitHubs Compare-Endpunkt
+übergeben. Die Ergebnisse werden vollständig
 paginiert und in deterministischer umgekehrt chronologischer Reihenfolge
 ausgegeben. Sie enthalten alle von GitHub für diesen Vergleich gelieferten
 erreichbaren Commits einschließlich Merge-Commits und berücksichtigen keine
@@ -119,7 +132,16 @@ die konfigurierte Arbeitsgrenze eine vollständige Ermittlung verhindert, folgt
 `truncated`. Diese Zustände werden nie als vollständige leere Liste
 ausgegeben. Force-Pushes und geänderte Tags erzeugen bei Neubefüllung einen
 neuen Snapshot. Für Release-Reihenfolge, gleiche Tags und divergente Historien
-sind vor Umsetzung repräsentative Repositories und Fixtures zu prüfen.
+wurden repräsentative GitHub-Repositories und Fixtures geprüft.
+
+M3 betrachtet die acht neuesten veröffentlichten Releases und bis zu 300
+Commits je Grenze. `data.historyTruncated` zeigt an, dass ältere Releases
+außerhalb des Patch-Fensters liegen. Das gegebenenfalls vorhandene neunte
+Release liefert die untere Vergleichsgrenze und bleibt außerhalb der Ausgabe.
+Der Transport begrenzt Portal-Anfragen
+auf 64 GitHub-Aufrufe und rund 22 Sekunden Gesamtdauer. Einzelaufrufe
+haben höchstens 15 Sekunden und 1,5 MB Antwortgröße. GitHubs
+`Link: rel="next"` steuert die intern konstruierte nächste Anfrage.
 
 ## Refresh
 

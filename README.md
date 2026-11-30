@@ -46,6 +46,8 @@ Die Vorschau enthält OZ Tools, OZ GPS und OZ Marketplace. Unter
 `/plugins/oz-gps/readme` steht die GitHub-README mit Quelllink. Fehlt
 `docs/overview.md`, verwendet die Übersicht die README. Fehlende
 Installationsdateien und Kompatibilitätsdaten erscheinen als Leerzustand.
+Die Installation zeigt GitHub-Release-Assets. Release Notes und Patch Notes
+sind unter `/plugins/oz-gps/releases` und `/plugins/oz-gps/patchnotes` erreichbar.
 Die vollständige Freigabeliste und der Cache stehen vor dem öffentlichen
 Betrieb an.
 
@@ -53,7 +55,7 @@ Betrieb an.
 
 ```bash
 find backend -name '*.php' -print0 | xargs -0 -n 1 php -l
-php backend/tests/test_content.php
+php backend/tests/test_releases.php
 python3 backend/tests/test_api.py
 
 cd frontend

@@ -25,7 +25,6 @@ class ApiTest(unittest.TestCase):
             env = os.environ.copy()
             env.pop("OZ_PORTAL_EXAMPLES", None)
             env.pop("OZ_PORTAL_GITHUB_PREVIEW", None)
-            env.pop("OZ_PORTAL_GITHUB_PREVIEW", None)
             if examples:
                 env["OZ_PORTAL_EXAMPLES"] = "1"
             process = subprocess.Popen(
@@ -92,6 +91,9 @@ class ApiTest(unittest.TestCase):
             "?resource=project",
             "?resource=document&slug=beispiel-plugin",
             "?resource=document&slug=beispiel-plugin&type=../../etc/passwd",
+            "?resource=releases&slug=beispiel-plugin&page=0",
+            "?resource=releases&slug=beispiel-plugin&page=10001",
+            "?resource=patchnotes&slug=beispiel-plugin&snapshot=bad",
             "?resource=project&slug[]=beispiel-plugin",
             "?resource=project&slug=../private",
             "?resource=project&slug=https%3A%2F%2Fexample.com",
@@ -113,6 +115,20 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(body["data"]["state"], "missing")
         self.assertIsNone(body["data"]["markdown"])
         self.assertIsNone(body["updatedAt"])
+
+    def test_example_release_and_patch_pages_are_empty(self):
+        for resource in ("releases", "patchnotes"):
+            with self.subTest(resource=resource):
+                status, _, body = self.request("?resource=" + resource + "&slug=beispiel-plugin", examples=True)
+                self.assertEqual(status, 200)
+                self.assertEqual(body["data"]["items"], [])
+                self.assertFalse(body["data"]["pagination"]["hasMore"])
+                snapshot = body["data"]["pagination"]["snapshot"]
+                status, _, body = self.request("?resource=" + resource + "&slug=beispiel-plugin&page=2&snapshot=" + snapshot, examples=True)
+                self.assertEqual(status, 200)
+                self.assertEqual(body["data"]["items"], [])
+                status, _, body = self.request("?resource=" + resource + "&slug=beispiel-plugin&page=2", examples=True)
+                self.assertEqual((status, body["error"]["code"]), (409, "snapshot_expired"))
 
     def test_other_methods_are_rejected(self):
         status, headers, body = self.request("?resource=projects", method="POST")

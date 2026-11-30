@@ -16,7 +16,11 @@ class FixtureTransport
             throw new RuntimeException('Unplanned request: ' . $path);
         }
         $response = $this->responses[$path];
-        return array('status' => $response[0], 'body' => json_encode($response[1]));
+        $result = array('status' => $response[0], 'body' => json_encode($response[1]));
+        if (isset($response[2])) {
+            $result['hasNext'] = $response[2];
+        }
+        return $result;
     }
 }
 

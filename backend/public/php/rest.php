@@ -54,16 +54,20 @@ if (!isset($_GET['resource']) || !is_string($_GET['resource']) || $_GET['resourc
 }
 
 $resource = $_GET['resource'];
-if ($resource !== 'projects' && $resource !== 'project' && $resource !== 'document') {
+if (!in_array($resource, array('projects', 'project', 'document', 'releases', 'patchnotes'), true)) {
     fail_request(404, 'not_found', 'Die Ressource wurde nicht gefunden.');
 }
 
 $allowedKeys = array('resource');
-if ($resource === 'project' || $resource === 'document') {
+if ($resource !== 'projects') {
     $allowedKeys[] = 'slug';
 }
 if ($resource === 'document') {
     $allowedKeys[] = 'type';
+}
+if ($resource === 'releases' || $resource === 'patchnotes') {
+    $allowedKeys[] = 'page';
+    $allowedKeys[] = 'snapshot';
 }
 foreach ($_GET as $key => $value) {
     if (!in_array($key, $allowedKeys, true) || !is_string($value)) {
@@ -71,11 +75,18 @@ foreach ($_GET as $key => $value) {
     }
 }
 
-if (($resource === 'project' || $resource === 'document')
+if ($resource !== 'projects'
     && (!isset($_GET['slug'])
         || strlen($_GET['slug']) > 64
         || !preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $_GET['slug']))) {
     fail_request(400, 'invalid_request', 'Der Projekt-Slug fehlt oder ist ungültig.');
+}
+
+if ($resource === 'releases' || $resource === 'patchnotes') {
+    if ((isset($_GET['page']) && (!preg_match('/\A[1-9][0-9]{0,4}\z/D', $_GET['page']) || (int) $_GET['page'] > 10000))
+        || (isset($_GET['snapshot']) && !preg_match('/\A[0-9a-f]{64}\z/D', $_GET['snapshot']))) {
+        fail_request(400, 'invalid_request', 'Ungültige Seitennummer oder Snapshot.');
+    }
 }
 
 if ($resource === 'document'
@@ -95,16 +106,40 @@ $project = $catalog->find($_GET['slug']);
 if ($project === null) {
     fail_request(404, 'not_found', 'Das Projekt wurde nicht gefunden.');
 }
+if (($resource === 'releases' || $resource === 'patchnotes')
+    && isset($_GET['page']) && (int) $_GET['page'] > 1 && !isset($_GET['snapshot'])) {
+    fail_request(409, 'snapshot_expired', 'Die Daten wurden aktualisiert. Bitte auf Seite 1 erneut beginnen.');
+}
 require $privateRoot . '/src/github-client.php';
 require $privateRoot . '/src/content-service.php';
-$service = new ContentService(new GitHubClient(new GitHubTransport()), $catalog);
+require $privateRoot . '/src/release-service.php';
+$client = new GitHubClient(new GitHubTransport());
+$service = new ContentService($client, $catalog);
+$releaseService = new ReleaseService($client, $catalog->repository($_GET['slug']));
 try {
     if ($resource === 'document') {
         success($service->document($_GET['slug'], $_GET['type']),
             $catalog->repository($_GET['slug']) === null ? null : gmdate('Y-m-d\TH:i:s\Z'));
     }
+    if ($resource === 'releases' || $resource === 'patchnotes') {
+        $page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+        $snapshot = isset($_GET['snapshot']) ? $_GET['snapshot'] : null;
+        $data = $resource === 'releases'
+            ? $releaseService->releasePage($page, $snapshot)
+            : $releaseService->patchPage($page, $snapshot);
+        success($data, $catalog->repository($_GET['slug']) === null ? null : gmdate('Y-m-d\TH:i:s\Z'));
+    }
     $data = $service->project($_GET['slug']);
+    if ($catalog->repository($_GET['slug']) !== null) {
+        try {
+            $data['latestStableRelease'] = $releaseService->latestStable($releaseService->releases());
+        } catch (UpstreamUnavailable $error) {
+            error_log('Portal API: release summary unavailable');
+        }
+    }
     success($data, $catalog->repository($_GET['slug']) === null ? null : gmdate('Y-m-d\TH:i:s\Z'));
+} catch (SnapshotExpired $error) {
+    fail_request(409, 'snapshot_expired', 'Die Daten wurden aktualisiert. Bitte auf Seite 1 erneut beginnen.');
 } catch (UpstreamUnavailable $error) {
     fail_request(503, 'upstream_unavailable', 'GitHub-Daten sind derzeit nicht verfügbar.');
 }

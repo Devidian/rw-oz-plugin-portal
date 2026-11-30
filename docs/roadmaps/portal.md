@@ -1,7 +1,7 @@
 # Roadmap für das OZ Plugin Portal
 
 Die [Projektspezifikation](../../PROJECT_SPEC.md) führt die fachlichen
-Anforderungen. Der [aktive Plan](../active/initialisierung.md) hält den aktuellen
+Anforderungen. Der [Planindex](../../PLANS.md) hält den aktuellen
 Umfang und die Validierung fest. Das Portal ist vom Root-Checkout unabhängig.
 
 | Meilenstein | Abhängigkeit | Arbeit und Akzeptanz |

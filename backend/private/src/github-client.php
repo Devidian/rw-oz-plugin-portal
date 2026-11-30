@@ -7,17 +7,18 @@ class UpstreamUnavailable extends RuntimeException
 /** Bounded GitHub API transport. Redirects and caller-provided hosts are forbidden. */
 class GitHubTransport
 {
-    public function get($path)
+    public function get($path, $timeout = 15)
     {
         if (!function_exists('curl_init')) {
             throw new UpstreamUnavailable('cURL unavailable');
         }
         $handle = curl_init('https://api.github.com' . $path);
         $body = '';
+        $hasNext = false;
         $options = array(
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT => 15,
+            CURLOPT_CONNECTTIMEOUT => min(5, $timeout),
+            CURLOPT_TIMEOUT => $timeout,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_HTTPHEADER => array(
@@ -25,6 +26,12 @@ class GitHubTransport
                 'User-Agent: OZ-Plugin-Portal',
                 'X-GitHub-Api-Version: 2022-11-28',
             ),
+            CURLOPT_HEADERFUNCTION => function ($handle, $header) use (&$hasNext) {
+                if (stripos($header, 'Link:') === 0 && preg_match('/;\s*rel\s*=\s*"next"/i', $header)) {
+                    $hasNext = true;
+                }
+                return strlen($header);
+            },
             CURLOPT_WRITEFUNCTION => function ($handle, $chunk) use (&$body) {
                 if (strlen($body) + strlen($chunk) > 1500000) {
                     return 0;
@@ -46,22 +53,35 @@ class GitHubTransport
         if ($ok === false) {
             throw new UpstreamUnavailable('GitHub request failed');
         }
-        return array('status' => $status, 'body' => $body);
+        return array('status' => $status, 'body' => $body, 'hasNext' => $hasNext);
     }
 }
 
 class GitHubClient
 {
     private $transport;
+    private $requestCount = 0;
+    private $deadline;
+    private $lastHasNext;
 
     public function __construct($transport)
     {
         $this->transport = $transport;
+        $this->deadline = microtime(true) + 22;
     }
 
-    private function api($path, $allowMissing)
+    public function api($path, $allowMissing = false)
     {
-        $response = $this->transport->get($path);
+        $this->requestCount++;
+        if ($this->requestCount > 64) {
+            throw new UpstreamUnavailable('GitHub request limit exceeded');
+        }
+        $remaining = floor($this->deadline - microtime(true));
+        if ($remaining < 1) {
+            throw new UpstreamUnavailable('GitHub request deadline exceeded');
+        }
+        $response = $this->transport->get($path, min(15, (int) $remaining));
+        $this->lastHasNext = isset($response['hasNext']) ? (bool) $response['hasNext'] : null;
         if ($allowMissing && $response['status'] === 404) {
             return null;
         }
@@ -75,7 +95,12 @@ class GitHubClient
         return $json;
     }
 
-    public function resolve($repository)
+    public function hasNext()
+    {
+        return $this->lastHasNext;
+    }
+
+    public function ensurePublic($repository)
     {
         $prefix = '/repos/' . implode('/', array_map('rawurlencode', explode('/', $repository)));
         $repo = $this->api($prefix, false);
@@ -83,6 +108,13 @@ class GitHubClient
             || (isset($repo['visibility']) && $repo['visibility'] !== 'public')) {
             throw new UpstreamUnavailable('Repository is not public');
         }
+        return $repo;
+    }
+
+    public function resolve($repository)
+    {
+        $prefix = '/repos/' . implode('/', array_map('rawurlencode', explode('/', $repository)));
+        $repo = $this->ensurePublic($repository);
         if (!isset($repo['default_branch']) || !is_string($repo['default_branch'])
             || $repo['default_branch'] === '' || strlen($repo['default_branch']) > 255) {
             throw new UpstreamUnavailable('Invalid default branch');

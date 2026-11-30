@@ -45,3 +45,32 @@ export interface ApiResponse<T> {
   updatedAt: string | null
   stale: boolean
 }
+
+export interface ReleaseSummary {
+  tag: string
+  publishedAt: string
+  url: string
+}
+
+export interface Release extends ReleaseSummary {
+  id: string
+  name: string | null
+  prerelease: boolean
+  bodyMarkdown: string | null
+  assets: { name: string, url: string, sizeBytes: number, contentType: string | null }[]
+}
+
+export interface PatchGroup {
+  release: ReleaseSummary
+  previousTag: string | null
+  boundaryState: 'complete' | 'unavailable' | 'truncated'
+  commits: { sha: string, shortSha: string, title: string, date: string, url: string }[]
+  continuedFromPrevious: boolean
+  continuesOnNext: boolean
+}
+
+export interface Page<T> {
+  items: T[]
+  pagination: { page: number, pageSize: number, hasMore: boolean, snapshot: string }
+  historyTruncated?: boolean
+}

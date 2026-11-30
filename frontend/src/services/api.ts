@@ -29,3 +29,9 @@ export async function getProject(slug: string): Promise<Project> {
 export function getDocument(slug: string, type: DocumentType): Promise<ApiResponse<ProjectDocument>> {
   return request<ProjectDocument>(new URLSearchParams({ resource: 'document', slug, type }))
 }
+
+export function getHistory<T>(resource: 'releases' | 'patchnotes', slug: string, page: number, snapshot?: string): Promise<ApiResponse<import('../interfaces/project').Page<T>>> {
+  const parameters = new URLSearchParams({ resource, slug, page: String(page) })
+  if (snapshot) parameters.set('snapshot', snapshot)
+  return request(parameters)
+}
