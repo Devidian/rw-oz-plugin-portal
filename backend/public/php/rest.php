@@ -24,12 +24,12 @@ function fail_request($status, $code, $message)
     ));
 }
 
-function success($data)
+function success($data, $updatedAt = null)
 {
     respond(200, array(
         'apiVersion' => 1,
         'data' => $data,
-        'updatedAt' => null,
+        'updatedAt' => $updatedAt,
         'stale' => false,
     ));
 }
@@ -54,22 +54,33 @@ if (!isset($_GET['resource']) || !is_string($_GET['resource']) || $_GET['resourc
 }
 
 $resource = $_GET['resource'];
-if ($resource !== 'projects' && $resource !== 'project') {
+if ($resource !== 'projects' && $resource !== 'project' && $resource !== 'document') {
     fail_request(404, 'not_found', 'Die Ressource wurde nicht gefunden.');
 }
 
-$allowedKeys = $resource === 'project' ? array('resource', 'slug') : array('resource');
+$allowedKeys = array('resource');
+if ($resource === 'project' || $resource === 'document') {
+    $allowedKeys[] = 'slug';
+}
+if ($resource === 'document') {
+    $allowedKeys[] = 'type';
+}
 foreach ($_GET as $key => $value) {
     if (!in_array($key, $allowedKeys, true) || !is_string($value)) {
         fail_request(400, 'invalid_request', 'Ungültige Anfrageparameter.');
     }
 }
 
-if ($resource === 'project'
+if (($resource === 'project' || $resource === 'document')
     && (!isset($_GET['slug'])
         || strlen($_GET['slug']) > 64
         || !preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/D', $_GET['slug']))) {
     fail_request(400, 'invalid_request', 'Der Projekt-Slug fehlt oder ist ungültig.');
+}
+
+if ($resource === 'document'
+    && (!isset($_GET['type']) || !in_array($_GET['type'], array('overview', 'installation', 'readme'), true))) {
+    fail_request(400, 'invalid_request', 'Der Dokumenttyp fehlt oder ist ungültig.');
 }
 
 $privateRoot = dirname(dirname(__DIR__)) . '/private';
@@ -84,4 +95,16 @@ $project = $catalog->find($_GET['slug']);
 if ($project === null) {
     fail_request(404, 'not_found', 'Das Projekt wurde nicht gefunden.');
 }
-success($project);
+require $privateRoot . '/src/github-client.php';
+require $privateRoot . '/src/content-service.php';
+$service = new ContentService(new GitHubClient(new GitHubTransport()), $catalog);
+try {
+    if ($resource === 'document') {
+        success($service->document($_GET['slug'], $_GET['type']),
+            $catalog->repository($_GET['slug']) === null ? null : gmdate('Y-m-d\TH:i:s\Z'));
+    }
+    $data = $service->project($_GET['slug']);
+    success($data, $catalog->repository($_GET['slug']) === null ? null : gmdate('Y-m-d\TH:i:s\Z'));
+} catch (UpstreamUnavailable $error) {
+    fail_request(503, 'upstream_unavailable', 'GitHub-Daten sind derzeit nicht verfügbar.');
+}

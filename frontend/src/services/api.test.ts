@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, getProject, getProjects } from './api'
+import { ApiError, getDocument, getProject, getProjects } from './api'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -23,5 +23,19 @@ describe('Katalog-API', () => {
       apiVersion: 2, data: [],
     }), { status: 200 })))
     await expect(getProjects()).rejects.toThrow('ungültig')
+  })
+
+  it('liefert bei fehlenden Dokumenten weiterhin Status und Abrufzeit', async () => {
+    const payload = {
+      apiVersion: 1,
+      data: { requestedType: 'readme', sourceType: null, state: 'missing', markdown: null, sourceUrl: null, sourcePath: null, ref: null },
+      updatedAt: '2026-11-30T07:00:00Z',
+      stale: false,
+    }
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload)))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(getDocument('oz-tools', 'readme')).resolves.toEqual(payload)
+    expect(fetchMock.mock.calls[0][0]).toBe('/php/rest.php?resource=document&slug=oz-tools&type=readme')
   })
 })

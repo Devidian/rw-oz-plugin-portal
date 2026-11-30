@@ -1,8 +1,9 @@
 # GitHub-Integration und Betriebsentscheidungen
 
-Status: Entwurf für M2–M5. M1 verwendet nur den lokalen Katalogvertrag.
-Diese Festlegungen beschreiben geplantes Verhalten und belegen keine bereits
-vorhandene GitHub-, Cache- oder Refresh-Implementierung.
+M2 implementiert den GitHub-Abruf und die Inhaltsdarstellung für eine
+lokale Vorschau. Release-Normalisierung, persistenter Cache und
+authentifizierter Refresh werden in den folgenden Meilensteinen umgesetzt.
+Der [aktive Plan](../active/github-dokumente.md) hält den M2-Umfang fest.
 
 ## Verantwortlichkeiten und Bestand
 
@@ -25,9 +26,11 @@ abgeleitet werden.
 ## Katalog und Repository-Inhalt
 
 - Die private Serverkonfiguration ordnet jedem stabilen Slug genau ein
-  explizites `owner/repo` und optionale Anzeigefelder sowie zulässige
-  Dokumentpfad-Overrides zu. Konfiguration, Secret und Cache gehören außerhalb
-  des Webroots. Eingaben aus URLs wählen nur aus dieser Allowlist.
+  explizites `owner/repo` und optionale Anzeigefelder zu. Die optionale
+  `paths`-Map kann die repository-relativen Pfade für `overview`,
+  `installation`, `readme` und `metadata` überschreiben. Konfiguration,
+  Secret und Cache gehören außerhalb des Webroots. Eingaben aus URLs wählen
+  nur aus dieser Allowlist.
 - Repository-Metadaten liefern den aktuellen Default-Branch. Dokumente werden
   mit dem aufgelösten Commit-SHA dieses Branches abgerufen, damit Inhalt und
   Quelllink denselben Stand bezeichnen. Ein geänderter Default-Branch wird bei

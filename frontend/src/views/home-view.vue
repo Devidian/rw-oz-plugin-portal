@@ -3,9 +3,9 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
-import type { Project } from '../interfaces/project'
+import type { ProjectSummary } from '../interfaces/project'
 
-const props = defineProps<{ projects: Project[], loading: boolean, failed: boolean }>()
+const props = defineProps<{ projects: ProjectSummary[], loading: boolean, failed: boolean }>()
 defineEmits<{ retry: [] }>()
 const search = ref('')
 const filteredProjects = computed(() => {

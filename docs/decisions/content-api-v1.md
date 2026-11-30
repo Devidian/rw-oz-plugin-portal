@@ -1,7 +1,7 @@
 # Inhalts-API v1
 
-Status: geplanter Vertrag für M2–M4. Endpunkte sind im M1-Inkrement noch nicht
-implementiert. Der bestehende Rahmen und die Fehlercodes des
+Der Vertrag umfasst GitHub-Dokumente und Projektmetadaten aus M2. Releases,
+Patch Notes, Cache und Refresh sind Folgemeilensteine. Der Rahmen und die Fehlercodes des
 [Katalogvertrags](catalog-api-v1.md) gelten weiterhin. Alle Zeitstempel sind
 UTC nach RFC 3339, alle Felder sind verpflichtend, sofern hier nicht als
 optional bezeichnet. `null` bedeutet unbekannt oder nicht vorhanden.
@@ -33,7 +33,9 @@ Eine veröffentlichungsfähige Antwort enthält keine GitHub-Fehlerseiten.
 
 ## Projektmetadaten
 
-Der M1-`Project`-DTO wird in M2 rückwärtskompatibel um
+`GET ?resource=projects` liefert weiterhin Katalogeinträge im M1-Format
+ohne GitHub-Abruf. `GET ?resource=project&slug=<slug>` erweitert
+den einzelnen Katalogeintrag um
 `repositoryUrl: string|null`, `status: string|null`,
 `category: string|null`, `compatibility: Compatibility|null`,
 `dependencies: Dependency[]|null` und

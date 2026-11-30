@@ -32,10 +32,28 @@ Proxy setzen. Das Beispielprojekt ist als Beispiel gekennzeichnet und
 curl 'http://127.0.0.1:8081/php/rest.php?resource=projects'
 ```
 
+## GitHub-Dokumente lokal ansehen
+
+Für die lokale Vorschau mit öffentlichen Repositories den PHP-Server mit
+`OZ_PORTAL_GITHUB_PREVIEW=1` statt `OZ_PORTAL_EXAMPLES=1` starten. Die Vorschau
+benötigt die PHP-cURL-Erweiterung und Lesezugriff auf `api.github.com`.
+
+```bash
+OZ_PORTAL_GITHUB_PREVIEW=1 php -S 127.0.0.1:8081 -t backend/public
+```
+
+Die Vorschau enthält OZ Tools, OZ GPS und OZ Marketplace. Unter
+`/plugins/oz-gps/readme` steht die GitHub-README mit Quelllink. Fehlt
+`docs/overview.md`, verwendet die Übersicht die README. Fehlende
+Installationsdateien und Kompatibilitätsdaten erscheinen als Leerzustand.
+Die vollständige Freigabeliste und der Cache stehen vor dem öffentlichen
+Betrieb an.
+
 ## Prüfen
 
 ```bash
 find backend -name '*.php' -print0 | xargs -0 -n 1 php -l
+php backend/tests/test_content.php
 python3 backend/tests/test_api.py
 
 cd frontend

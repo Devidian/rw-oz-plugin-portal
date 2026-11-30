@@ -1,6 +1,7 @@
 # Portal-Pläne
 
-- [Aktive Initialisierung und lokaler Durchstich](docs/active/initialisierung.md)
+- [Aktive GitHub-Dokumentintegration](docs/active/github-dokumente.md)
+- [Initialisierung und lokaler Durchstich](docs/active/initialisierung.md)
 - [Roadmap M0–M5](docs/roadmaps/portal.md)
 - [Entscheidungen und Verträge](docs/decisions/)
 - [Übergaben](docs/handoff/)

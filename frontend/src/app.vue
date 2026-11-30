@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import Menu from 'primevue/menu'
 import Button from 'primevue/button'
 import { getProjects } from './services/api'
-import type { Project } from './interfaces/project'
+import type { ProjectSummary } from './interfaces/project'
 
-const projects = ref<Project[]>([])
+const route = useRoute()
+const projects = ref<ProjectSummary[]>([])
 const loading = ref(true)
 const failed = ref(false)
 const navigationOpen = ref(false)
@@ -23,10 +24,30 @@ async function loadProjects() {
   }
 }
 
-const menuItems = computed(() => projects.value.map((project) => ({
-  label: project.example ? `${project.displayName} (Beispiel)` : project.displayName,
-  route: { name: 'project', params: { slug: project.slug } },
-})))
+const sections = [
+  { label: 'Übersicht', section: undefined },
+  { label: 'Installation', section: 'installation' },
+  { label: 'Release Notes', section: 'releases' },
+  { label: 'Patch Notes', section: 'patchnotes' },
+  { label: 'README', section: 'readme' },
+]
+
+const menuItems = computed(() => projects.value.flatMap((project) => {
+  const active = route.params.slug === project.slug
+  const projectItem = {
+    label: project.example ? `${project.displayName} (Beispiel)` : project.displayName,
+    route: { name: 'project', params: { slug: project.slug } },
+    active,
+    child: false,
+  }
+  if (!active) return [projectItem]
+  return [projectItem, ...sections.map(({ label, section }) => ({
+    label,
+    route: { name: 'project', params: { slug: project.slug, section } },
+    active: (route.params.section || undefined) === section,
+    child: true,
+  }))]
+}))
 
 onMounted(loadProjects)
 </script>
@@ -53,8 +74,8 @@ onMounted(loadProjects)
         <p v-else-if="projects.length === 0" class="nav-message">Noch keine Projekte verfügbar.</p>
         <Menu v-else :model="menuItems" aria-label="Projekte" class="project-menu">
           <template #item="{ item, label, props: itemProps }">
-            <RouterLink v-slot="{ href, navigate, isActive }" :to="item.route" custom>
-              <a :href="href" v-bind="itemProps.action" :class="{ 'project-link-active': isActive }" :aria-current="isActive ? 'page' : undefined" @click="navigationOpen = false; navigate($event)">{{ label }}</a>
+            <RouterLink v-slot="{ href, navigate }" :to="item.route" custom>
+              <a :href="href" v-bind="itemProps.action" :class="{ 'project-link-active': item.active && item.child, 'project-child': item.child, 'project-parent': item.active && !item.child }" :aria-current="item.active && item.child ? 'page' : undefined" @click="navigationOpen = false; navigate($event)">{{ label }}</a>
             </RouterLink>
           </template>
         </Menu>

@@ -24,6 +24,8 @@ class ApiTest(unittest.TestCase):
                 port = listener.getsockname()[1]
             env = os.environ.copy()
             env.pop("OZ_PORTAL_EXAMPLES", None)
+            env.pop("OZ_PORTAL_GITHUB_PREVIEW", None)
+            env.pop("OZ_PORTAL_GITHUB_PREVIEW", None)
             if examples:
                 env["OZ_PORTAL_EXAMPLES"] = "1"
             process = subprocess.Popen(
@@ -78,7 +80,9 @@ class ApiTest(unittest.TestCase):
         self.assertIs(project["example"], True)
         status, _, detail = self.request("?resource=project&slug=beispiel-plugin", examples=True)
         self.assertEqual(status, 200)
-        self.assertEqual(detail["data"], project)
+        self.assertEqual({key: detail["data"][key] for key in project}, project)
+        self.assertIsNone(detail["data"]["repositoryUrl"])
+        self.assertIsNone(detail["data"]["dependencies"])
 
     def test_invalid_requests(self):
         for query in (
@@ -86,6 +90,8 @@ class ApiTest(unittest.TestCase):
             "?resource[]=projects",
             "?resource=projects&unknown=value",
             "?resource=project",
+            "?resource=document&slug=beispiel-plugin",
+            "?resource=document&slug=beispiel-plugin&type=../../etc/passwd",
             "?resource=project&slug[]=beispiel-plugin",
             "?resource=project&slug=../private",
             "?resource=project&slug=https%3A%2F%2Fexample.com",
@@ -100,6 +106,13 @@ class ApiTest(unittest.TestCase):
             with self.subTest(query=query):
                 status, _, body = self.request(query, examples=True)
                 self.assertEqual((status, body["error"]["code"]), (404, "not_found"))
+
+    def test_example_documents_are_missing(self):
+        status, _, body = self.request("?resource=document&slug=beispiel-plugin&type=overview", examples=True)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["data"]["state"], "missing")
+        self.assertIsNone(body["data"]["markdown"])
+        self.assertIsNone(body["updatedAt"])
 
     def test_other_methods_are_rejected(self):
         status, headers, body = self.request("?resource=projects", method="POST")

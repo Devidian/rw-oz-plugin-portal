@@ -1,4 +1,4 @@
-import type { ApiResponse, Project } from '../interfaces/project'
+import type { ApiResponse, DocumentType, Project, ProjectDocument, ProjectSummary } from '../interfaces/project'
 
 export class ApiError extends Error {
   constructor(public readonly status: number) {
@@ -6,22 +6,26 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(parameters: URLSearchParams): Promise<T> {
+async function request<T>(parameters: URLSearchParams): Promise<ApiResponse<T>> {
   const response = await fetch(`/php/rest.php?${parameters.toString()}`, {
     headers: { Accept: 'application/json' },
   })
   if (!response.ok) throw new ApiError(response.status)
   const payload = await response.json() as ApiResponse<T>
-  if (payload.apiVersion !== 1 || !('data' in payload)) {
+  if (!payload || payload.apiVersion !== 1 || !('data' in payload)) {
     throw new Error('Die Antwort der Schnittstelle ist ungültig.')
   }
-  return payload.data
+  return payload
 }
 
-export function getProjects(): Promise<Project[]> {
-  return request<Project[]>(new URLSearchParams({ resource: 'projects' }))
+export async function getProjects(): Promise<ProjectSummary[]> {
+  return (await request<ProjectSummary[]>(new URLSearchParams({ resource: 'projects' }))).data
 }
 
-export function getProject(slug: string): Promise<Project> {
-  return request<Project>(new URLSearchParams({ resource: 'project', slug }))
+export async function getProject(slug: string): Promise<Project> {
+  return (await request<Project>(new URLSearchParams({ resource: 'project', slug }))).data
+}
+
+export function getDocument(slug: string, type: DocumentType): Promise<ApiResponse<ProjectDocument>> {
+  return request<ProjectDocument>(new URLSearchParams({ resource: 'document', slug, type }))
 }

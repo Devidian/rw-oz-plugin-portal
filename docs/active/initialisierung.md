@@ -18,8 +18,7 @@ werden im Portal umgesetzt. Die drei Ausgangsdokumente werden wortgetreu
 - [x] PrimeVue-Navigation, Suche, Übersicht und Lade-, Leer- und Fehlerzustände umsetzen.
 - [x] PHP-Liste und -Detail, Opt-in-Testdaten und REST-Tests umsetzen.
 - [x] Katalog mit PHP und Vue lokal vom direkten Aufruf bis zum Deep-Link-Reload verifizieren.
-- [ ] Öffentliche Repository-Allowlist einschließlich Slugs für M2 bestätigen.
-- [ ] Dokument- und Metadatenerfassung mit GitHub-Fixtures umsetzen.
+- [x] [M2-Plan für GitHub-Dokumente und Repository-Allowlist](github-dokumente.md) angelegt.
 
 ## Entscheidungen und Risiken
 
