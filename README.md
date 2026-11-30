@@ -78,9 +78,15 @@ corepack yarn build
 Die PHP-Tests starten eigene lokale Server. Der Vite-Build liegt in
 `frontend/dist/`. In der Zielumgebung besteht der Webroot aus dem statischen
 Build und dem öffentlichen Einstieg `php/rest.php`. Die PHP-Konfiguration
-und Implementierung unter `backend/private/` brauchen einen gegen HTTP
-abgeschirmten Speicherort, der vom Einstieg erreichbar ist. Die endgültige
-Pfadzuordnung und der SPA-Fallback hängen von der Hosting-Prüfung ab.
+und Implementierung bleiben in einem separaten privaten Verzeichnis.
+
+## STRATO-Paket vorbereiten
+
+`python3 scripts/package-strato.py <leerer-paketordner>` paketiert einen
+vorhandenen Produktionsbuild und erzeugt ein SHA-256-Manifest. Der
+Paketordner liegt außerhalb des Portal-Checkouts.
+`python3 scripts/test-strato-stage.py <paketordner>` prüft das Paket mit
+lokalem Apache und PHP. [Installationslayout und Rückfall](docs/policies/strato-deployment.md)
 
 ## Spezifikation und Zuständigkeiten
 

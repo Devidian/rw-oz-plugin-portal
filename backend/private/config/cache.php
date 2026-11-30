@@ -1,11 +1,14 @@
 <?php
 
 $directory = getenv('OZ_PORTAL_CACHE_DIR');
+$private = dirname(__DIR__);
+$privateName = basename($private);
+$directoryName = substr($privateName, -8) === '-private' ? substr($privateName, 0, -8) . '-data' : 'var';
 
 return array(
-    // The CLI preview uses a private sibling of backend/public.
+    // Keep mutable data separate from replaceable public and private runtime files.
     'directory' => $directory === false || $directory === ''
-        ? dirname(dirname(__DIR__)) . '/var'
+        ? dirname($private) . '/' . $directoryName
         : $directory,
     'policies' => array(
         'project' => array('ttl' => 300, 'maxStale' => 86400),

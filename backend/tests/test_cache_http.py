@@ -26,9 +26,11 @@ class CacheHttpTest(unittest.TestCase):
         directory = tempfile.TemporaryDirectory(prefix="oz-portal-cache-http-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name) / "backend"
-        shutil.copytree(BACKEND / "public", self.root / "public")
-        shutil.copytree(BACKEND / "private", self.root / "private")
-        source = self.root / "private/src"
+        public = self.root / "plugins"
+        private = self.root / "plugins-private"
+        shutil.copytree(BACKEND / "public", public)
+        shutil.copytree(BACKEND / "private", private, ignore=shutil.ignore_patterns("local.php"))
+        source = private / "src"
         shutil.copyfile(FIXTURE, source / FIXTURE.name)
         transport = source / "github-client.php"
         signature = "public function get($path, $timeout = 15, $conditionalEtag = null)\n    {"
@@ -38,23 +40,29 @@ class CacheHttpTest(unittest.TestCase):
             signature, signature + "\n        require_once __DIR__ . '/github-cache.php';"
             "\n        return cacheFixture($path, $conditionalEtag);", 1,
         ))
-        (self.root / "private/config/projects.php").write_text("""<?php
-return array(
-    array('slug'=>'fixture','displayName'=>'Fixture','summary'=>null,'example'=>true,'repository'=>'Fixture/Portal'),
-    array('slug'=>'other','displayName'=>'Other','summary'=>null,'example'=>true,'repository'=>'Fixture/Other'),
-);
-""")
-        self.set_upstream(1)
         self.secret = secrets.token_hex(32)
+        configuration = private / "config/local.php"
+        configuration.write_text("""<?php
+return array(
+    'projects' => array(
+        array('slug'=>'fixture','displayName'=>'Fixture','summary'=>null,'example'=>true,'repository'=>'Fixture/Portal'),
+        array('slug'=>'other','displayName'=>'Other','summary'=>null,'example'=>true,'repository'=>'Fixture/Other'),
+    ),
+    'refreshSecret' => '%s',
+);
+""" % self.secret)
+        configuration.chmod(0o600)
+        self.set_upstream(1)
         environment = os.environ.copy()
         environment.pop("OZ_PORTAL_CACHE_DIR", None)
-        environment["OZ_PORTAL_REFRESH_SECRET"] = self.secret
+        environment.pop("OZ_PORTAL_PRIVATE_DIR", None)
+        environment.pop("OZ_PORTAL_REFRESH_SECRET", None)
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
             port = listener.getsockname()[1]
         self.url = f"http://127.0.0.1:{port}/php/rest.php"
         process = subprocess.Popen(
-            ["php", "-S", f"127.0.0.1:{port}", "-t", str(self.root / "public")],
+            ["php", "-S", f"127.0.0.1:{port}", "-t", str(public)],
             env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         self.addCleanup(process.wait, timeout=5)
@@ -111,6 +119,8 @@ return array(
     def test_persistent_freshness_refresh_and_stale_fallback(self):
         original = self.document()
         other = self.document("other")
+        self.assertTrue((self.root / "plugins-data").is_dir())
+        self.assertFalse((self.root / "plugins/var").exists())
         first_count = len(self.upstream_requests())
         self.set_upstream(2)
         self.assertEqual(self.document(), original)
@@ -151,7 +161,7 @@ return array(
         status, _, result = self.refresh("shared:1", repository="Fixture/Other")
         self.assertEqual(status, 202)
         self.assertEqual(result["data"], {"accepted": True, "slug": "other"})
-        self.assertFalse((self.root / "public/var").exists())
+        self.assertFalse((self.root / "plugins/var").exists())
 
     def test_refresh_changes_pagination_generation(self):
         def releases(**parameters):

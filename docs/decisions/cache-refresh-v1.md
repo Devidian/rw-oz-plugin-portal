@@ -44,8 +44,8 @@ Refresh-Zustand mit den Replay-IDs bleibt dabei erhalten.
 
 `POST /php/rest.php?resource=refresh` mit `Content-Type: application/json`,
 maximal 2048 Bytes und Header `X-OZ-Portal-Signature: sha256=<64 hex>`.
-Das Secret wird ausschließlich serverseitig als `OZ_PORTAL_REFRESH_SECRET`
-eingestellt. Es muss mindestens 32 Bytes lang und für den Betrieb zufällig
+Das Secret wird serverseitig als `OZ_PORTAL_REFRESH_SECRET` oder in der
+privaten Laufzeitkonfiguration eingestellt. Es muss mindestens 32 Bytes lang und für den Betrieb zufällig
 generiert sein. Der Produzent verwendet denselben Wert aus geschützter
 GitHub-Workflow-Konfiguration.
 

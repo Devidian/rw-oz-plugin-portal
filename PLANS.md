@@ -1,6 +1,7 @@
 # Portal-Pläne
 
-- [Aktiver Cache- und Refresh-Plan](docs/active/cache-und-refresh.md)
+- [Aktive STRATO-Betriebsprüfung](docs/active/strato-betriebspruefung.md)
+- [Cache- und Refresh-Plan](docs/active/cache-und-refresh.md)
 - [Release- und Patch-Notes-Integration](docs/active/releases-und-patchnotes.md)
 - [GitHub-Dokumentintegration](docs/active/github-dokumente.md)
 - [Initialisierung und lokaler Durchstich](docs/active/initialisierung.md)

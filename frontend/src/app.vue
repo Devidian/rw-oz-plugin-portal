@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import Menu from 'primevue/menu'
 import Button from 'primevue/button'
+import ThemeSelect from './components/theme-select.vue'
 import { getProjects } from './services/api'
 import type { ProjectSummary } from './interfaces/project'
 
@@ -49,10 +50,18 @@ const menuItems = computed(() => projects.value.flatMap((project) => {
   }))]
 }))
 
+watch([route, projects], () => {
+  const project = projects.value.find((item) => item.slug === route.params.slug)
+  const section = sections.find((item) => item.section === route.params.section)
+  const parts = [project?.displayName, project && section?.label, 'OZ Plugin Portal'].filter(Boolean)
+  globalThis.document.title = parts.join(' · ')
+}, { immediate: true })
+
 onMounted(loadProjects)
 </script>
 
 <template>
+  <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
   <div class="app-shell">
     <header class="mobile-header">
       <RouterLink class="mobile-brand" to="/">OZ Plugin Portal</RouterLink>
@@ -80,8 +89,9 @@ onMounted(loadProjects)
           </template>
         </Menu>
       </nav>
+      <ThemeSelect />
     </aside>
-    <main id="main-content" class="main-content">
+    <main id="main-content" class="main-content" tabindex="-1">
       <RouterView v-slot="{ Component }">
         <component :is="Component" :projects="projects" :loading="loading" :failed="failed" @retry="loadProjects" />
       </RouterView>

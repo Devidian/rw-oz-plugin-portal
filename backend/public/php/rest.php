@@ -100,9 +100,29 @@ if ($resource === 'document'
     fail_request(400, 'invalid_request', 'Der Dokumenttyp fehlt oder ist ungültig.');
 }
 
-$privateRoot = dirname(dirname(__DIR__)) . '/private';
+$entryRoot = realpath(dirname(__DIR__));
+$documentRoot = isset($_SERVER['DOCUMENT_ROOT']) && $_SERVER['DOCUMENT_ROOT'] !== ''
+    ? realpath($_SERVER['DOCUMENT_ROOT'])
+    : false;
+if ($entryRoot === false || $documentRoot === false) {
+    throw new RuntimeException('Public portal roots are unavailable');
+}
+$privateDirectory = getenv('OZ_PORTAL_PRIVATE_DIR');
+if ($privateDirectory === false || $privateDirectory === '') {
+    $entryName = basename($entryRoot);
+    $privateDirectory = dirname($entryRoot) . '/' . ($entryName === 'public' ? 'private' : $entryName . '-private');
+}
+$privateRoot = realpath($privateDirectory);
+foreach (array($entryRoot, $documentRoot) as $publicRoot) {
+    if ($privateRoot === false || $privateRoot === $publicRoot
+        || strpos($privateRoot, rtrim($publicRoot, '/') . '/') === 0
+        || strpos($publicRoot, $privateRoot . '/') === 0) {
+        throw new RuntimeException('Private portal runtime is unavailable');
+    }
+}
+$runtime = require $privateRoot . '/config/runtime.php';
 require $privateRoot . '/src/project-catalog.php';
-$catalog = new ProjectCatalog(require $privateRoot . '/config/projects.php');
+$catalog = new ProjectCatalog($runtime['catalog']);
 
 if ($resource === 'projects') {
     success($catalog->all());
@@ -112,8 +132,7 @@ if ($resource === 'refresh') {
     require $privateRoot . '/src/cache-directory.php';
     require $privateRoot . '/src/refresh-service.php';
     require $privateRoot . '/src/refresh-controller.php';
-    $settings = require $privateRoot . '/config/cache.php';
-    handlePortalRefresh($catalog, $settings['directory'], dirname(__DIR__), $_SERVER['DOCUMENT_ROOT']);
+    handlePortalRefresh($catalog, $runtime['cache']['directory'], $runtime['refreshSecret'], $entryRoot, $documentRoot);
 }
 
 $project = $catalog->find($_GET['slug']);
@@ -137,9 +156,9 @@ try {
         require $privateRoot . '/src/cache-directory.php';
         require $privateRoot . '/src/cache-store.php';
         require $privateRoot . '/src/refresh-service.php';
-        $settings = require $privateRoot . '/config/cache.php';
+        $settings = $runtime['cache'];
         try {
-            $storage = portalCacheDirectory($settings['directory'], dirname(__DIR__), $_SERVER['DOCUMENT_ROOT']);
+            $storage = portalCacheDirectory($settings['directory'], $entryRoot, $documentRoot);
             $cache = new CacheStore($storage);
         } catch (RuntimeException $error) {
             throw new UpstreamUnavailable('Cache directory unavailable');

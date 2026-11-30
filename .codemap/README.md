@@ -14,6 +14,7 @@ GitHub-Ingestion und Hosting-Freigaben ein.
 - [GitHub-Dokumente](modules/github-documents.md) — Inhaltsabruf, Metadaten und Markdown-Darstellung
 - [Releases und Patch Notes](modules/release-history.md) — Download-Assets und Tag-Grenzen
 - [Cache und Refresh](modules/cache-refresh.md) — Aktualität, GitHub-Rate-Limits und signierte Invalidierung
+- [STRATO-Paket](modules/strato-deployment.md) — statischer Webroot, private PHP-Laufzeit und lokaler Smoke-Test
 
 ## Build and tests
 

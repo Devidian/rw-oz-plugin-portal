@@ -25,6 +25,7 @@ class ApiTest(unittest.TestCase):
             env = os.environ.copy()
             env.pop("OZ_PORTAL_EXAMPLES", None)
             env.pop("OZ_PORTAL_GITHUB_PREVIEW", None)
+            env.pop("OZ_PORTAL_PRIVATE_DIR", None)
             if examples:
                 env["OZ_PORTAL_EXAMPLES"] = "1"
             process = subprocess.Popen(

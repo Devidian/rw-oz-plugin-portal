@@ -1,6 +1,6 @@
 <?php
 
-function handlePortalRefresh($catalog, $configuredDirectory, $entryPublicRoot, $documentRoot)
+function handlePortalRefresh($catalog, $configuredDirectory, $secret, $entryPublicRoot, $documentRoot)
 {
     $contentType = isset($_SERVER['CONTENT_TYPE']) ? explode(';', $_SERVER['CONTENT_TYPE'], 2) : array('');
     if (strtolower(trim($contentType[0])) !== 'application/json') {
@@ -17,7 +17,6 @@ function handlePortalRefresh($catalog, $configuredDirectory, $entryPublicRoot, $
         fail_request(413, 'request_too_large', 'Die Anfrage ist zu groß.');
     }
 
-    $secret = getenv('OZ_PORTAL_REFRESH_SECRET');
     if (!is_string($secret) || strlen($secret) < 32) {
         fail_request(503, 'refresh_unavailable', 'Der Refresh ist derzeit nicht verfügbar.');
     }
