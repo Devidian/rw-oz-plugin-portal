@@ -11,9 +11,9 @@ return array(
         ? dirname($private) . '/' . $directoryName
         : $directory,
     'policies' => array(
-        'project' => array('ttl' => 300, 'maxStale' => 86400),
-        'document' => array('ttl' => 300, 'maxStale' => 86400),
-        'releases' => array('ttl' => 300, 'maxStale' => 86400),
-        'patchnotes' => array('ttl' => 600, 'maxStale' => 86400),
+        'project' => array('ttl' => 600, 'maxStale' => 86400),
+        'document' => array('ttl' => 900, 'maxStale' => 86400),
+        'releases' => array('ttl' => 900, 'maxStale' => 86400),
+        'patchnotes' => array('ttl' => 1800, 'maxStale' => 86400),
     ),
 );

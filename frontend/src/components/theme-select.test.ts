@@ -27,8 +27,7 @@ afterEach(() => {
 describe('Darstellung', () => {
   it('folgt der Systemeinstellung und reagiert auf Änderungen', () => {
     const wrapper = mount(ThemeSelect)
-    expect(wrapper.get('select').element.value).toBe('system')
-    expect(document.documentElement.classList.contains('app-dark')).toBe(false)
+    expect(wrapper.get('button').attributes('aria-label')).toContain('System')
     media.matches = true
     onSystemChange?.()
     expect(document.documentElement.classList.contains('app-dark')).toBe(true)
@@ -36,19 +35,21 @@ describe('Darstellung', () => {
     expect(media.removeEventListener).toHaveBeenCalled()
   })
 
-  it('speichert die Auswahl und setzt sie beim nächsten Aufruf wieder ein', async () => {
+  it('wechselt über Hell und Dunkel zu System und speichert die Auswahl', async () => {
     const wrapper = mount(ThemeSelect)
-    await wrapper.get('select').setValue('dark')
+    const button = wrapper.get('button')
+    await button.trigger('click')
+    expect(localStorage.getItem('oz-portal-theme')).toBe('light')
+    await button.trigger('click')
     expect(localStorage.getItem('oz-portal-theme')).toBe('dark')
     expect(document.documentElement.classList.contains('app-dark')).toBe(true)
     wrapper.unmount()
 
     const again = mount(ThemeSelect)
     await nextTick()
-    expect(again.get('select').element.value).toBe('dark')
-    await again.get('select').setValue('light')
-    media.matches = true
-    onSystemChange?.()
+    expect(again.get('button').attributes('aria-label')).toContain('Dunkel')
+    await again.get('button').trigger('click')
+    expect(localStorage.getItem('oz-portal-theme')).toBe('system')
     expect(document.documentElement.classList.contains('app-dark')).toBe(false)
     again.unmount()
   })
@@ -57,7 +58,8 @@ describe('Darstellung', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
     const wrapper = mount(ThemeSelect)
-    await wrapper.get('select').setValue('dark')
+    await wrapper.get('button').trigger('click')
+    await wrapper.get('button').trigger('click')
     expect(document.documentElement.classList.contains('app-dark')).toBe(true)
     wrapper.unmount()
     vi.restoreAllMocks()

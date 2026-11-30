@@ -200,7 +200,7 @@ class CacheStore
                 $data = call_user_func($fetch, $record !== null && $record['updated'] > 0 ? $record['data'] : null);
             } catch (UpstreamUnavailable $error) {
                 $retry = method_exists($error, 'retryAfter') ? $error->retryAfter() : null;
-                $retry = $retry === null ? 10 : max(1, min(86400, (int) $retry));
+                $retry = $retry === null ? 60 : max(1, min(86400, (int) $retry));
                 $failed = $record !== null ? $record : array('generation' => $generation, 'data' => null, 'updated' => 0);
                 $failed['retryAt'] = time() + $retry;
                 if ($identity === null || $record !== null || !is_file($path)) {

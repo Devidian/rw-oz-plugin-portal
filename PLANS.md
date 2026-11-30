@@ -1,6 +1,7 @@
 # Portal-Pläne
 
-- [Aktive STRATO-Betriebsprüfung](docs/active/strato-betriebspruefung.md)
+- [Portal-Erweiterung nach der Erstveröffentlichung](docs/active/portal-katalog-und-bedienung.md)
+- [STRATO-Betriebsprüfung](docs/active/strato-betriebspruefung.md)
 - [Cache- und Refresh-Plan](docs/active/cache-und-refresh.md)
 - [Release- und Patch-Notes-Integration](docs/active/releases-und-patchnotes.md)
 - [GitHub-Dokumentintegration](docs/active/github-dokumente.md)

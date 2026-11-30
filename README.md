@@ -42,14 +42,15 @@ benötigt die PHP-cURL-Erweiterung und Lesezugriff auf `api.github.com`.
 OZ_PORTAL_GITHUB_PREVIEW=1 php -S 127.0.0.1:8081 -t backend/public
 ```
 
-Die Vorschau enthält OZ Tools, OZ GPS und OZ Marketplace. Unter
+Die Vorschau enthält die öffentlichen OZ-Plugins aus derselben Allowlist
+wie das STRATO-Paket. Unter
 `/plugins/oz-gps/readme` steht die GitHub-README mit Quelllink. Fehlt
 `docs/overview.md`, verwendet die Übersicht die README. Fehlende
 Installationsdateien und Kompatibilitätsdaten erscheinen als Leerzustand.
 Die Installation zeigt GitHub-Release-Assets. Release Notes und Patch Notes
 sind unter `/plugins/oz-gps/releases` und `/plugins/oz-gps/patchnotes` erreichbar.
-Die vollständige Freigabeliste und der Cache stehen vor dem öffentlichen
-Betrieb auf dem Zielsystem zur Prüfung.
+Die Installation enthält eine Anleitung auf Deutsch und Englisch.
+Pluginspezifische Vorgaben kommen aus den Quell-Repositories.
 
 Der Vorschau-Cache entsteht in `backend/var`. Alternativ kann
 `OZ_PORTAL_CACHE_DIR` auf einen absoluten, privaten Pfad zeigen.

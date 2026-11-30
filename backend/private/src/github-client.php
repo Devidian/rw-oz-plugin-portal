@@ -283,9 +283,12 @@ class CachedGitHubTransport
         $transport = $this->transport;
         $store = $this->store;
         $self = $this;
+        // SHA-pinned data can be reused within the same refresh generation.
+        $immutable = preg_match('~/(?:contents/[^?]+\?ref=|git/tags/)[0-9a-f]{40}\z~D', $path)
+            || preg_match('~/(?:compare/[0-9a-f]{40}\.\.\.[0-9a-f]{40}\?|commits\?sha=[0-9a-f]{40}&)per_page=100&page=[1-9][0-9]*\z~D', $path);
         try {
             $result = $store->remember(
-                'github:' . $this->quotaScope . ':' . $path, $this->generation, 0, 86400,
+                'github:' . $this->quotaScope . ':' . $path, $this->generation, $immutable ? 86400 : 0, 86400,
                 function ($previous) use ($transport, $store, $self, $path, $timeout, $rateKey) {
                     $old = $self->validRaw($previous) ? $previous : null;
                     $response = $transport->get($path, $timeout, $old === null ? null : $old['etag']);

@@ -1,4 +1,3 @@
 <?php
 
-// Configure explicitly approved repositories in protected server-side configuration.
-return array();
+return require __DIR__ . '/oz-catalog.php';

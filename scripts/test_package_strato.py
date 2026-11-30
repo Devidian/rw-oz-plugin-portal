@@ -24,6 +24,8 @@ class PackageTest(unittest.TestCase):
         files = {
             "frontend/dist/index.html": "<html></html>",
             "frontend/dist/favicon.svg": "<svg></svg>",
+            "frontend/dist/portal-banner.webp": "example banner",
+            "frontend/dist/portal-logo.webp": "example logo",
             "frontend/dist/assets/main.js": "application",
             "frontend/dist/assets/main.js.map": "source map",
             "frontend/dist/assets/.secret.js": "hidden",
@@ -32,6 +34,7 @@ class PackageTest(unittest.TestCase):
             "backend/private/src/local.php": "SECRET",
             "backend/private/config/cache.php": "<?php return array();",
             "backend/private/config/runtime.php": "<?php return array();",
+            "backend/private/config/oz-catalog.php": "<?php return array();",
             "backend/private/config/local.php": "SECRET",
             "deploy/strato/.htaccess": "Options -Indexes",
             "deploy/strato/projects.php": "<?php return array();",
@@ -58,8 +61,10 @@ class PackageTest(unittest.TestCase):
         }
         self.assertEqual(actual, {
             "webroot/index.html", "webroot/favicon.svg", "webroot/assets/main.js",
+            "webroot/portal-banner.webp", "webroot/portal-logo.webp",
             "webroot/.htaccess", "webroot/php/rest.php", "private/src/service.php",
-            "private/config/projects.php", "private/config/cache.php", "private/config/runtime.php", "SHA256SUMS",
+            "private/config/projects.php", "private/config/cache.php", "private/config/runtime.php",
+            "private/config/oz-catalog.php", "SHA256SUMS",
         })
         entries = (self.destination / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(entries), len(actual) - 1)

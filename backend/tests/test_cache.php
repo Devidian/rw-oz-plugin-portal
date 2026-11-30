@@ -168,6 +168,28 @@ try {
     $transport->responses[$missingPath] = array(array('status' => 404, 'body' => '{}', 'hasNext' => false, 'headers' => array()));
     checkCache($cached->get($missingPath)['status'] === 404, '404 propagates without caching');
 
+    $immutablePath = '/repos/Owner/Project/contents/README.md?ref=' . str_repeat('a', 40);
+    $transport->responses[$immutablePath] = array(
+        array('status' => 200, 'body' => '{"immutable":true}', 'hasNext' => false, 'headers' => array('etag' => '"immutable"')),
+        array('status' => 304, 'body' => '', 'hasNext' => false, 'headers' => array()),
+    );
+    $before = $transport->calls;
+    $firstImmutable = $cached->get($immutablePath);
+    checkCache($cached->get($immutablePath) === $firstImmutable && $transport->calls === $before + 1, 'Pinned content must reuse fresh raw cache');
+    $newGeneration = new CachedGitHubTransport($transport, $store, 'v2');
+    checkCache($newGeneration->get($immutablePath) === $firstImmutable && $transport->calls === $before + 2,
+        'Refresh generation must revalidate pinned content');
+    checkCache(end($transport->etags) === '"immutable"', 'Generation refresh retains ETag');
+    $comparePath = '/repos/Owner/Project/compare/' . str_repeat('b', 40) . '...' . str_repeat('c', 40)
+        . '?per_page=100&page=1';
+    $transport->responses[$comparePath] = array(
+        array('status' => 200, 'body' => '{"commits":[]}', 'hasNext' => true),
+    );
+    $before = $transport->calls;
+    $comparison = $cached->get($comparePath);
+    checkCache($comparison['hasNext'] && $cached->get($comparePath) === $comparison
+        && $transport->calls === $before + 1, 'Pinned comparisons preserve pagination without refetching');
+
     $ratePath = '/repos/Owner/Rate';
     $otherPath = '/repos/Owner/Other';
     $transport->responses[$ratePath] = array(array('status' => 429, 'body' => '{}', 'hasNext' => false, 'headers' => array('retry-after' => '30')));

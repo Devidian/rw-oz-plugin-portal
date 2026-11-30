@@ -5,7 +5,8 @@
 
 Das Portal zeigt veröffentlichte Releases, offizielle GitHub-Downloads und
 Commit-Gruppen zwischen veröffentlichten Release-Tags. PHP begrenzt den
-Upstream-Aufwand und validiert Snapshot-Folgeseiten. Die Vue-Ansichten
+Upstream-Aufwand, löst Release-Tags gebündelt auf und erzeugt Folgeseiten
+aus derselben gespeicherten Historie. Die Vue-Ansichten
 zeigen leere, fehlende und abgeschnittene Grenzen.
 
 ## Source and tests

@@ -4,8 +4,8 @@
 
 Das Paket enthält ausschließlich veröffentlichungsfähigen Vue-Build,
 den öffentlichen PHP-Einstieg, die Apache-Regeln und private PHP-Laufzeitdateien.
-Der Standardkatalog des Pakets ist leer. Eine freigegebene Allowlist wird
-serverseitig als private Konfiguration hinzugefügt.
+Das Paket liest den öffentlichen OZ-Katalog aus seiner privaten Allowlist.
+Eine explizite Projektliste in der privaten Laufzeitkonfiguration hat Vorrang.
 
 ```bash
 (cd frontend && corepack yarn install --immutable && corepack yarn build)
@@ -46,8 +46,10 @@ folgenden Schlüsseln. Sie bleibt separat vom Paket und vom Git-Checkout.
 | `refreshSecret` | Optionaler geheimer Wert für HMAC-SHA256. Fehlt der Schlüssel, wird `OZ_PORTAL_REFRESH_SECRET` verwendet. Ohne Secret bleibt der Refresh deaktiviert. |
 | `githubToken` | Optionaler GitHub-Lese-Token. Fehlt der Schlüssel, wird `OZ_PORTAL_GITHUB_TOKEN` verwendet. Für die ausgewählten Repositories genügen lesende Metadata- und Contents-Rechte. |
 
-Die bestätigte Vorschau-Stichprobe umfasst OZ Tools, OZ GPS und OZ Marketplace.
-Die vollständige öffentliche Auswahlliste wird vor Veröffentlichung festgelegt.
+Die Erstveröffentlichung hat einen privaten Override für drei Projekte. Beim
+Rollout des erweiterten Katalogs entweder nur diesen Override entfernen oder
+die gewünschte Liste dort setzen. GitHub-Token, Refresh-Secret und Cache-Pfad
+bleiben in der privaten Laufzeitkonfiguration.
 Ein Release-Workflow erhält den HMAC-Schlüssel erst im eigenen freigegebenen
 Integrationsschritt. Der [Refresh-Vertrag](../decisions/cache-refresh-v1.md)
 beschreibt Format und Statuscodes.

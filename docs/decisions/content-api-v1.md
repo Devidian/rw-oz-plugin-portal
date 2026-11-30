@@ -93,9 +93,11 @@ für die tatsächlich ausgegebenen Daten berücksichtigt werden.
 Ein einzelner Abruf berücksichtigt bis zu 400 veröffentlichte Releases
 und bis zu 300 Assets je ausgegebenes Release. Wenn diese oder die
 Transportgrenzen eine vollständige Release-Seite verhindern, folgt
-HTTP 503. Für die Übersicht gilt das nach Veröffentlichungsdatum jüngste
-stabile Release. Eine Störung beim Release-Abruf setzt dessen Wert auf
+HTTP 503. Die Übersicht verwendet das von GitHub als aktuell ausgewählte
+stabile Release. Diese Auswahl kann von der Sortierung der Release-Liste
+nach Veröffentlichungsdatum abweichen. Eine Störung beim Release-Abruf setzt dessen Wert auf
 `null` und lässt erfolgreich geladene Projektmetadaten sichtbar.
+[GitHub Get the latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
 
 ## Release-basierte Patch Notes
 
@@ -135,7 +137,9 @@ ausgegeben. Force-Pushes und geänderte Tags erzeugen bei Neubefüllung einen
 neuen Snapshot. Für Release-Reihenfolge, gleiche Tags und divergente Historien
 wurden repräsentative GitHub-Repositories und Fixtures geprüft.
 
-M3 betrachtet die acht neuesten veröffentlichten Releases und bis zu 300
+Der Portal-Abruf speichert die gesamte normalisierte Patch-Historie
+im Cache. Folgeseiten werden aus demselben Snapshot erzeugt.
+Das Vorschaufenster umfasst die acht neuesten veröffentlichten Releases und bis zu 300
 Commits je Grenze. `data.historyTruncated` zeigt an, dass ältere Releases
 außerhalb des Patch-Fensters liegen. Das gegebenenfalls vorhandene neunte
 Release liefert die untere Vergleichsgrenze und bleibt außerhalb der Ausgabe.

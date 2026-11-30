@@ -1,6 +1,7 @@
 import argparse
 import getpass
 import grp
+import json
 import os
 from pathlib import Path
 import shutil
@@ -79,6 +80,8 @@ DirectoryIndex index.html
         for path in ('/.secret', '/.htaccess'):
             assert get(base + path)[0] == 403, path
         assert get(base + '/favicon.svg')[0] == 200
+        for image in ('portal-banner.webp', 'portal-logo.webp'):
+            assert get(base + '/' + image)[0] == 200
         assert headers['X-Content-Type-Options'] == 'nosniff'
         assert "style-src 'self' 'unsafe-inline'" in headers['Content-Security-Policy']
         print('Local Apache route, 404, hidden-file and header checks passed')
@@ -98,7 +101,15 @@ for name in ('OZ_PORTAL_EXAMPLES', 'OZ_PORTAL_GITHUB_PREVIEW', 'OZ_PORTAL_PRIVAT
 proc = subprocess.Popen(['php', '-S', f'127.0.0.1:{phpport}', '-t', str(installroot / 'plugins')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     status, headers, body = wait(f'http://127.0.0.1:{phpport}/php/rest.php?resource=projects', proc)
-    assert status == 200 and b'"data":[]' in body
+    expected = subprocess.check_output([
+        'php', '-r',
+        '$projects = require $argv[1]; echo json_encode(array_column($projects, "slug"));',
+        str(installroot / 'plugins-private/config/oz-catalog.php'),
+    ])
+    assert status == 200
+    projects = json.loads(body)['data']
+    assert projects and all(not project['example'] for project in projects)
+    assert [project['slug'] for project in projects] == json.loads(expected)
     assert get(f'http://127.0.0.1:{phpport}/private/config/projects.php')[0] == 404
     print('Packaged PHP entry point and private-path isolation checks passed')
 finally:

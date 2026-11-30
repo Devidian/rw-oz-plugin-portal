@@ -40,6 +40,8 @@ def package(destination):
     webroot.mkdir()
     private.mkdir(mode=0o700)
     copy_regular(FRONTEND / "index.html", webroot / "index.html")
+    for name in ("portal-banner.webp", "portal-logo.webp"):
+        copy_regular(FRONTEND / name, webroot / name)
     favicon = FRONTEND / "favicon.svg"
     if favicon.exists():
         copy_regular(favicon, webroot / "favicon.svg")
@@ -66,7 +68,7 @@ def package(destination):
             continue
         copy_regular(source, private / "src" / source.name)
     copy_regular(ROOT / "deploy" / "strato" / "projects.php", private / "config" / "projects.php")
-    for name in ("cache.php", "runtime.php"):
+    for name in ("cache.php", "runtime.php", "oz-catalog.php"):
         copy_regular(BACKEND / "private" / "config" / name, private / "config" / name)
 
     files = sorted(path for path in destination.rglob("*") if path.is_file())

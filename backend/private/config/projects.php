@@ -1,6 +1,6 @@
 <?php
 
-// This catalog intentionally remains empty until real repositories are approved.
+// Keep the local example available without external API credentials.
 if (getenv('OZ_PORTAL_EXAMPLES') === '1') {
     return array(
         array(
@@ -12,31 +12,9 @@ if (getenv('OZ_PORTAL_EXAMPLES') === '1') {
     );
 }
 
-// The preview is only available through PHP's local development server.
+// The preview is local and uses the same allowlist as the STRATO package.
 if (PHP_SAPI === 'cli-server' && getenv('OZ_PORTAL_GITHUB_PREVIEW') === '1') {
-    return array(
-        array(
-            'slug' => 'oz-tools',
-            'displayName' => 'OZ Tools',
-            'summary' => null,
-            'example' => false,
-            'repository' => 'Devidian/rw-plugin-oz-tools',
-        ),
-        array(
-            'slug' => 'oz-gps',
-            'displayName' => 'OZ GPS',
-            'summary' => null,
-            'example' => false,
-            'repository' => 'Devidian/rw-plugin-oz-gps',
-        ),
-        array(
-            'slug' => 'oz-marketplace',
-            'displayName' => 'OZ Marketplace',
-            'summary' => null,
-            'example' => false,
-            'repository' => 'Devidian/rw-plugin-oz-marketplace',
-        ),
-    );
+    return require __DIR__ . '/oz-catalog.php';
 }
 
 return array();

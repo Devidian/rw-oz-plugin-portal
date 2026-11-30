@@ -4,6 +4,7 @@ import PrimeVue from 'primevue/config'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getDocument, getProject } from '../services/api'
 import ProjectView from './project-view.vue'
+import { language } from '../i18n'
 
 vi.mock('../services/api', async (importOriginal) => {
   const original = await importOriginal<typeof import('../services/api')>()
@@ -50,4 +51,31 @@ describe('Aktualität der Projektansicht', () => {
     expect(wrapper.text()).not.toContain('Gespeicherter Stand')
     expect(wrapper.text()).toContain('Für diesen Bereich ist kein Dokument vorhanden.')
   })
+  it('zeigt Katalogdaten bereits während die Projektabfrage läuft', () => {
+    vi.mocked(getProject).mockReturnValue(new Promise(() => {}))
+    vi.mocked(getDocument).mockReturnValue(new Promise(() => {}))
+    const wrapper = mount(ProjectView, {
+      props: { slug: 'example', projects: [project] },
+      global: { plugins: [PrimeVue], stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+    expect(wrapper.get('h1').text()).toBe('Beispiel')
+    expect(wrapper.get('[role="status"]').text()).toContain('geladen')
+  })
+
+  it('zeigt die allgemeinen Installationsschritte auf Englisch', async () => {
+    language.value = 'en'
+    vi.mocked(getProject).mockResolvedValue({ apiVersion: 1, data: project, stale: false, updatedAt: null })
+    vi.mocked(getDocument).mockResolvedValue({ apiVersion: 1, data: missingDocument, stale: false, updatedAt: null })
+    const wrapper = mount(ProjectView, {
+      props: { slug: 'example', section: 'installation' },
+      global: { plugins: [PrimeVue], stubs: { RouterLink: { template: '<a><slot /></a>' }, HistoryList: true } },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('General installation')
+    expect(wrapper.text()).toContain('Plugins/')
+    expect(wrapper.text()).toContain('keep those files and subdirectories together')
+    expect(wrapper.text()).toContain('View the project README')
+    language.value = 'de'
+  })
+
 })

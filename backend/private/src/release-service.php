@@ -63,6 +63,34 @@ class ReleaseService
         return $hasNext === null ? $count === 100 : $hasNext;
     }
 
+    private function normalizeRelease($release)
+    {
+        if (!is_array($release) || !isset($release['draft']) || !is_bool($release['draft'])) {
+            throw new UpstreamUnavailable('Invalid release');
+        }
+        if ($release['draft']) {
+            return null;
+        }
+        if (!isset($release['id'], $release['tag_name'], $release['published_at'], $release['prerelease'], $release['html_url'])
+            || !is_int($release['id']) || $release['id'] < 1
+            || !$this->validTag($release['tag_name'])
+            || !$this->timestamp($release['published_at']) || !is_bool($release['prerelease'])
+            || !$this->githubUrl($release['html_url'], '/releases/tag/' . rawurlencode($release['tag_name']))
+            || (isset($release['name']) && !is_string($release['name']))
+            || (isset($release['body']) && !is_string($release['body']))) {
+            throw new UpstreamUnavailable('Invalid published release');
+        }
+        return array(
+            'id' => (string) $release['id'],
+            'tag' => $release['tag_name'],
+            'name' => isset($release['name']) ? $release['name'] : null,
+            'publishedAt' => $release['published_at'],
+            'prerelease' => $release['prerelease'],
+            'bodyMarkdown' => isset($release['body']) && trim($release['body']) !== '' ? $release['body'] : null,
+            'url' => $release['html_url'],
+        );
+    }
+
     public function releases()
     {
         if ($this->repository === null) {
@@ -76,30 +104,11 @@ class ReleaseService
                 throw new UpstreamUnavailable('Invalid releases page');
             }
             foreach ($batch as $release) {
-                if (!is_array($release) || !isset($release['draft']) || !is_bool($release['draft'])) {
-                    throw new UpstreamUnavailable('Invalid release');
-                }
-                if ($release['draft']) {
+                $normalized = $this->normalizeRelease($release);
+                if ($normalized === null) {
                     continue;
                 }
-                if (!isset($release['id'], $release['tag_name'], $release['published_at'], $release['prerelease'], $release['html_url'])
-                    || !is_int($release['id']) || $release['id'] < 1
-                    || !$this->validTag($release['tag_name'])
-                    || !$this->timestamp($release['published_at']) || !is_bool($release['prerelease'])
-                    || !$this->githubUrl($release['html_url'], '/releases/tag/' . rawurlencode($release['tag_name']))
-                    || (isset($release['name']) && !is_string($release['name']))
-                    || (isset($release['body']) && !is_string($release['body']))) {
-                    throw new UpstreamUnavailable('Invalid published release');
-                }
-                $releases[] = array(
-                    'id' => (string) $release['id'],
-                    'tag' => $release['tag_name'],
-                    'name' => isset($release['name']) ? $release['name'] : null,
-                    'publishedAt' => $release['published_at'],
-                    'prerelease' => $release['prerelease'],
-                    'bodyMarkdown' => isset($release['body']) && trim($release['body']) !== '' ? $release['body'] : null,
-                    'url' => $release['html_url'],
-                );
+                $releases[] = $normalized;
                 if (count($releases) > self::RELEASE_LIMIT) {
                     throw new UpstreamUnavailable('Release limit exceeded');
                 }
@@ -137,6 +146,24 @@ class ReleaseService
             }
         }
         return null;
+    }
+
+    /** GitHub identifies the repository's latest full release, which can differ from publication order. */
+    public function githubLatestStable()
+    {
+        if ($this->repository === null) {
+            return null;
+        }
+        $this->client->ensurePublic($this->repository);
+        $record = $this->client->api($this->prefix . '/releases/latest', true);
+        if ($record === null) {
+            return null;
+        }
+        $release = $this->normalizeRelease($record);
+        if ($release === null || $release['prerelease']) {
+            throw new UpstreamUnavailable('Invalid latest stable release');
+        }
+        return $this->summary($release);
     }
 
     private function summary($release)
@@ -314,16 +341,54 @@ class ReleaseService
         return array($truncated ? 'truncated' : 'complete', $commits);
     }
 
-    public function patchPage($page, $provided)
+    private function tagHeads($releases)
+    {
+        $heads = array();
+        $unresolved = array();
+        foreach ($releases as $index => $release) {
+            $unresolved['tag:' . $release['tag']][] = $index;
+            $heads[$index] = null;
+        }
+        for ($page = 1; $page <= 2 && $unresolved; $page++) {
+            $tags = $this->client->api($this->prefix . '/tags?per_page=100&page=' . $page, true);
+            if ($tags === null) {
+                break;
+            }
+            if (!$this->isList($tags) || count($tags) > 100) {
+                throw new UpstreamUnavailable('Invalid repository tags page');
+            }
+            foreach ($tags as $tag) {
+                if (!isset($tag['name'], $tag['commit']['sha']) || !is_string($tag['name'])
+                    || !is_string($tag['commit']['sha']) || !preg_match('/\A[0-9a-f]{40}\z/D', $tag['commit']['sha'])) {
+                    continue;
+                }
+                $key = 'tag:' . $tag['name'];
+                if (isset($unresolved[$key])) {
+                    foreach ($unresolved[$key] as $index) {
+                        $heads[$index] = $tag['commit']['sha'];
+                    }
+                    unset($unresolved[$key]);
+                }
+            }
+            if (!$this->more(count($tags))) {
+                break;
+            }
+        }
+        foreach ($unresolved as $indices) {
+            $commit = $this->tagCommit($releases[$indices[0]]['tag']);
+            foreach ($indices as $index) {
+                $heads[$index] = $commit;
+            }
+        }
+        return $heads;
+    }
+
+    public function patchHistory()
     {
         $allReleases = $this->releases();
         $historyTruncated = count($allReleases) > self::PATCH_RELEASE_LIMIT;
         $releases = array_slice($allReleases, 0, self::PATCH_RELEASE_LIMIT);
-        $heads = array();
-        $boundaries = array_slice($allReleases, 0, self::PATCH_RELEASE_LIMIT + 1);
-        foreach ($boundaries as $release) {
-            $heads[] = $this->tagCommit($release['tag']);
-        }
+        $heads = $this->tagHeads(array_slice($allReleases, 0, self::PATCH_RELEASE_LIMIT + 1));
         $groups = array();
         foreach ($releases as $index => $release) {
             $hasPrevious = isset($allReleases[$index + 1]);
@@ -335,6 +400,18 @@ class ReleaseService
                 'boundaryState' => $boundary[0], 'commits' => $boundary[1],
             );
         }
+        return array('groups' => $groups, 'historyTruncated' => $historyTruncated);
+    }
+
+    public function patchPage($page, $provided)
+    {
+        return $this->patchPageFromHistory($this->patchHistory(), $page, $provided);
+    }
+
+    public function patchPageFromHistory($history, $page, $provided)
+    {
+        $groups = $history['groups'];
+        $historyTruncated = $history['historyTruncated'];
         $snapshot = $this->snapshot('patchnotes', array($groups, $historyTruncated));
         $this->validateSnapshot($page, $provided, $snapshot);
         $flat = array();

@@ -35,6 +35,8 @@ function expectSnapshotExpired($callback)
 $transport = new FixtureTransport();
 $transport->responses[$prefix] = array(200, array('private' => false, 'visibility' => 'public', 'default_branch' => 'main'));
 $releasePath = $prefix . '/releases?per_page=100&page=';
+$tagsPath = $prefix . '/tags?per_page=100&page=1';
+$transport->responses[$tagsPath] = array(200, array(), false);
 $first = releaseRecord(20, 'release/new', '2026-10-02T12:00:00Z', true);
 $stable = releaseRecord(10, 'v1', '2026-10-01T12:00:00Z');
 $draft = releaseRecord(99, 'draft', '2026-10-03T12:00:00Z');
@@ -101,6 +103,7 @@ check($partial['items'][0]['boundaryState'] === 'truncated', 'Incomplete compare
 
 $windowTransport = new FixtureTransport();
 $windowTransport->responses[$prefix] = array(200, array('private' => false, 'default_branch' => 'main'));
+$windowTransport->responses[$tagsPath] = array(404, array());
 $windowReleases = array();
 for ($i = 1; $i <= 9; $i++) {
     $tag = 'v' . $i;
@@ -112,4 +115,19 @@ $windowService = new ReleaseService(new GitHubClient($windowTransport), 'Owner/P
 $window = $windowService->patchPage(1, null);
 check($window['historyTruncated'] === true && count($window['items']) === 8, 'Patch history window');
 check($window['items'][7]['previousTag'] === 'v1' && $window['items'][7]['boundaryState'] === 'complete', 'Sentinel release boundary');
+
+$latestTransport = new FixtureTransport();
+$latestTransport->responses[$prefix] = array(200, array('private' => false, 'default_branch' => 'main'));
+$latestTransport->responses[$prefix . '/releases/latest'] = array(200, $stable);
+$latestService = new ReleaseService(new GitHubClient($latestTransport), 'Owner/Project');
+check($latestService->githubLatestStable()['tag'] === 'v1', 'GitHub latest stable');
+check(count($latestTransport->paths) === 2 && !in_array($releasePath . '1', $latestTransport->paths, true), 'Latest must not list releases');
+$latestTransport->responses[$prefix . '/releases/latest'] = array(404, array());
+check($latestService->githubLatestStable() === null, 'No latest stable release');
+$latestTransport->responses[$prefix . '/releases/latest'] = array(200, $first);
+expectUnavailable(function () use ($latestService) { $latestService->githubLatestStable(); }, 'Latest cannot be a prerelease');
+$untrusted = $stable;
+$untrusted['html_url'] = 'https://evil.example/release';
+$latestTransport->responses[$prefix . '/releases/latest'] = array(200, $untrusted);
+expectUnavailable(function () use ($latestService) { $latestService->githubLatestStable(); }, 'Latest URL must match repository');
 echo "Release fixture tests passed\n";

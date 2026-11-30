@@ -12,7 +12,8 @@ Normalisierte API-Antworten verwenden pro Schlüssel Locks und atomare
 Dateiersetzung. Der öffentliche Katalog wird weiterhin aus der lokalen
 Konfiguration geliefert. Der Cache speichert ausschließlich erfolgreiche,
 validierte Ergebnisse einschließlich bestätigter Leerzustände. Frisch sind
-Projekt, Dokument und Releases 300 Sekunden, Patch Notes 600 Sekunden.
+Projektmetadaten 600 Sekunden, Dokumente und Releases 900 Sekunden sowie
+Patch Notes 1800 Sekunden.
 Die maximale Auslieferungsdauer seit dem letzten bestätigten Stand beträgt
 24 Stunden. Die Werte sind lokale Standardwerte in der privaten
 PHP-Konfiguration. Sie sind vor dem öffentlichen Betrieb zu prüfen.

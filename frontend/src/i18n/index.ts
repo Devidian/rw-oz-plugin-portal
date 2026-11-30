@@ -1,0 +1,115 @@
+import { ref, watch } from 'vue'
+
+export type Language = 'de' | 'en'
+const storageKey = 'oz-portal-language'
+
+function savedLanguage(): Language {
+  try {
+    return localStorage.getItem(storageKey) === 'en' ? 'en' : 'de'
+  } catch {
+    return 'de'
+  }
+}
+
+export const language = ref<Language>(savedLanguage())
+watch(language, (value) => {
+  document.documentElement.lang = value
+  try {
+    localStorage.setItem(storageKey, value)
+  } catch {
+    // The current session still retains the selected language.
+  }
+}, { immediate: true })
+
+export function toggleLanguage() {
+  language.value = language.value === 'de' ? 'en' : 'de'
+}
+
+const messages = {
+  overview: ['Übersicht', 'Overview'],
+  projects: ['Projekte', 'Projects'],
+  loadingProjects: ['Projekte werden geladen …', 'Loading projects …'],
+  projectsFailed: ['Projekte konnten nicht geladen werden.', 'Could not load projects.'],
+  retry: ['Erneut versuchen', 'Try again'],
+  noProjects: ['Noch keine Projekte verfügbar.', 'No projects are available yet.'],
+  example: ['Beispiel', 'Example'],
+  skip: ['Zum Inhalt springen', 'Skip to content'],
+  openMenu: ['Menü öffnen', 'Open menu'],
+  closeMenu: ['Menü schließen', 'Close menu'],
+  navigation: ['Hauptnavigation', 'Main navigation'],
+  intro: ['Entdecke Plugins und ihre Dokumentation für deinen Rising-World-Server.', 'Explore plugins and their documentation for your Rising World server.'],
+  catalogIntro: ['Alle verfügbaren Plugins im Überblick.', 'Browse the available plugins.'],
+  search: ['Projekte suchen', 'Search projects'],
+  listFailed: ['Die Projektliste ist derzeit nicht verfügbar.', 'The project list is currently unavailable.'],
+  noResults: ['Keine Projekte für diese Suche gefunden.', 'No projects match your search.'],
+  noSummary: ['Keine Beschreibung verfügbar.', 'No description available.'],
+  openProject: ['Projekt öffnen', 'Open project'],
+  allProjects: ['← Alle Projekte', '← All projects'],
+  loadingProject: ['Projekt wird geladen …', 'Loading project …'],
+  projectMissing: ['Projekt nicht gefunden', 'Project not found'],
+  projectNotInCatalog: ['Dieses Projekt ist nicht im Katalog vorhanden.', 'This project is not in the catalog.'],
+  projectUnavailable: ['Projekt nicht verfügbar', 'Project unavailable'],
+  projectFailed: ['Die Projektdaten konnten nicht geladen werden.', 'Could not load project data.'],
+  project: ['Projekt', 'Project'],
+  projectInfo: ['Projektinformationen', 'Project information'],
+  category: ['Kategorie', 'Category'],
+  cached: ['Gespeicherter Stand', 'Cached data'],
+  retrieved: ['Abgerufen', 'Retrieved'],
+  loadingDocument: ['Dokument wird geladen …', 'Loading document …'],
+  documentFailed: ['Das Dokument konnte nicht geladen werden.', 'Could not load the document.'],
+  documentMissing: ['Für diesen Bereich ist kein Dokument vorhanden.', 'No document is available for this section.'],
+  installGuideMissing: ['Das Repository enthält keine separate Installationsdatei.', 'The repository has no separate installation document.'],
+  installReadme: ['README des Projekts anzeigen', 'View the project README'],
+  readmeFallback: ['Die Übersicht zeigt das README des Projekts.', 'The overview displays the project README.'],
+  githubSource: ['Quelldatei auf GitHub', 'Source file on GitHub'],
+  downloads: ['Releases und Downloads', 'Releases and downloads'],
+  unspecified: ['Nicht angegeben', 'Not specified'],
+  githubRepo: ['Auf GitHub öffnen', 'Open on GitHub'],
+  stableRelease: ['Stabiles Release', 'Stable release'],
+  game: ['Spiel', 'Game'],
+  gameVersions: ['Spielversionen', 'Game versions'],
+  javaVersions: ['Java-Versionen', 'Java versions'],
+  dependencies: ['Abhängigkeiten', 'Dependencies'],
+  noDependencies: ['Keine angegeben.', 'None specified.'],
+  required: ['Erforderlich', 'Required'],
+  optional: ['Optional', 'Optional'],
+  noVersion: ['Version nicht angegeben', 'Version not specified'],
+  outsideCatalog: ['Nicht im Katalog', 'Not in catalog'],
+  pageMissing: ['Seite nicht gefunden', 'Page not found'],
+  pageUnavailable: ['Die angeforderte Seite ist nicht verfügbar.', 'The requested page is unavailable.'],
+  backHome: ['Zur Übersicht', 'Back to overview'],
+  historyReset: ['Die Ergebnisliste wurde aktualisiert und beginnt wieder auf Seite 1.', 'The results changed and were reloaded from page 1.'],
+  loadingData: ['Daten werden geladen …', 'Loading data …'],
+  dataFailed: ['Die Daten konnten nicht geladen werden. Bitte später erneut versuchen.', 'Could not load the data. Please try again later.'],
+  noReleases: ['Keine veröffentlichten Releases vorhanden.', 'No published releases available.'],
+  noPatchNotes: ['Keine veröffentlichten Patch Notes vorhanden.', 'No published patch notes available.'],
+  prerelease: ['Vorabversion', 'Pre-release'],
+  noReleaseNotes: ['Keine Release Notes angegeben.', 'No release notes provided.'],
+  noDownloadLink: ['Download-Link nicht verfügbar', 'Download link unavailable'],
+  noAssets: ['Keine Download-Dateien veröffentlicht.', 'No downloadable files published.'],
+  since: ['seit', 'since'],
+  continued: ['Fortsetzung der vorherigen Seite.', 'Continued from the previous page.'],
+  boundaryUnavailable: ['Die Release-Grenze konnte nicht ermittelt werden.', 'The release boundary could not be determined.'],
+  commitsIncomplete: ['Die Commit-Liste ist unvollständig.', 'The commit list is incomplete.'],
+  noCommits: ['Keine Commits für diese Release-Grenze.', 'No commits for this release boundary.'],
+  continues: ['Fortsetzung auf der nächsten Seite.', 'Continued on the next page.'],
+  historyIncomplete: ['Die verfügbare Historie ist unvollständig.', 'The available history is incomplete.'],
+  loadMore: ['Mehr laden', 'Load more'],
+  installSteps: ['Allgemeine Installation', 'General installation'],
+  install1: ['Lade das veröffentlichte Plugin-Paket des gewünschten Releases von GitHub herunter.', 'Download the published plugin package for the desired release from GitHub.'],
+  install2: ['Kopiere den entpackten Pluginordner nach Plugins/ im Serververzeichnis. Liegen JAR und Begleitdateien direkt im Archiv, erstelle dort einen eigenen Pluginordner und lasse die Dateien und Unterordner zusammen.', 'Copy the extracted plugin folder to the server Plugins/ directory. If the archive contains the JAR and supporting files at its top level, create a plugin folder there and keep those files and subdirectories together.'],
+  install3: ['Installiere erforderliche Abhängigkeiten aus deren Releases gemäß der jeweiligen Dokumentation.', 'Install required dependencies from their releases as described in their documentation.'],
+  install4: ['Starte den Server neu oder lade Plugins entsprechend deiner Serverkonfiguration neu und prüfe die Startprotokolle.', 'Restart the server or reload plugins according to your server setup, then check the startup logs.'],
+  themeSystem: ['Darstellung: System. Wechseln zu Hell', 'Theme: system. Switch to light'],
+  themeLight: ['Darstellung: Hell. Wechseln zu Dunkel', 'Theme: light. Switch to dark'],
+  themeDark: ['Darstellung: Dunkel. Wechseln zu System', 'Theme: dark. Switch to system'],
+  switchLanguage: ['Switch language to English', 'Sprache auf Deutsch umstellen'],
+} as const
+
+export type MessageKey = keyof typeof messages
+export function t(key: MessageKey): string {
+  return messages[key][language.value === 'de' ? 0 : 1]
+}
+export function locale(): string {
+  return language.value === 'de' ? 'de-DE' : 'en-GB'
+}

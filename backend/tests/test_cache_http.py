@@ -190,6 +190,54 @@ return array(
         self.assertEqual(status, 200, second)
         self.assertEqual(second["data"]["items"][0]["bodyMarkdown"], "Fixture notes 2")
 
+    def test_patch_pages_share_normalized_history_and_stale_fallback(self):
+        def patches(**parameters):
+            return self.request("patchnotes", {"slug": "fixture", **parameters})
+
+        status, _, first = patches()
+        self.assertEqual(status, 200, first)
+        self.assertTrue(first["data"]["pagination"]["hasMore"])
+        snapshot = first["data"]["pagination"]["snapshot"]
+        cold_count = len(self.upstream_requests())
+        self.assertEqual(cold_count, 11)
+        self.assertFalse(any(call["resource"].startswith("git/ref/") for call in self.upstream_requests()))
+        status, _, second = patches(page=2, snapshot=snapshot)
+        self.assertEqual(status, 200, second)
+        self.assertTrue(second["data"]["items"][0]["continuedFromPrevious"])
+        self.assertEqual(len(self.upstream_requests()), cold_count)
+        self.assertEqual(patches(page=2, snapshot=snapshot)[2], second)
+        self.assertEqual(len(self.upstream_requests()), cold_count)
+
+        self.set_upstream(2)
+        self.assertEqual(self.refresh("patch-updated")[0], 202)
+        status, _, conflict = patches(page=2, snapshot=snapshot)
+        self.assertEqual((status, conflict["error"]["code"]), (409, "snapshot_expired"))
+        updated = patches()[2]
+        snapshot = updated["data"]["pagination"]["snapshot"]
+        second = patches(page=2, snapshot=snapshot)[2]
+
+        self.set_upstream(3, portal_down=True)
+        self.assertEqual(self.refresh("patch-stale")[0], 202)
+        status, _, stale = patches(page=2, snapshot=snapshot)
+        self.assertEqual(status, 200, stale)
+        self.assertTrue(stale["stale"])
+        self.assertEqual(stale["data"], second["data"])
+        failed_count = len(self.upstream_requests())
+        self.assertEqual(patches(page=2, snapshot=snapshot)[2], stale)
+        self.assertEqual(len(self.upstream_requests()), failed_count)
+
+    def test_project_uses_github_latest_endpoint_without_listing_releases(self):
+        status, _, project = self.request("project", {"slug": "fixture"})
+        self.assertEqual(status, 200, project)
+        self.assertEqual(project["data"]["latestStableRelease"]["tag"], "fixture-v12")
+        requests = self.upstream_requests()
+        self.assertEqual(len(requests), 5)
+        resources = [call["resource"] for call in requests]
+        self.assertIn("releases/latest", resources)
+        self.assertNotIn("releases", resources)
+        self.assertEqual(self.request("project", {"slug": "fixture"})[0], 200)
+        self.assertEqual(len(self.upstream_requests()), len(requests))
+
 
 if __name__ == "__main__":
     unittest.main()

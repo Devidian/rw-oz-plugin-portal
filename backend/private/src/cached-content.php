@@ -56,8 +56,8 @@ class CachedContent
             return $metadata;
         }
         try {
-            $stable = $this->cached('latest-stable', 'releases', function () {
-                return $this->releases->latestStable($this->releases->releases());
+            $stable = $this->cached('github-latest-stable-v2', 'releases', function () {
+                return $this->releases->githubLatestStable();
             });
             $metadata['data']['latestStableRelease'] = $stable['data'];
             $metadata['updatedAt'] = min($metadata['updatedAt'], $stable['updatedAt']);
@@ -77,7 +77,14 @@ class CachedContent
 
     public function page($resource, $page, $snapshot)
     {
-        $headline = $this->cachedPage($resource, 1, null);
+        if ($resource === 'patchnotes') {
+            $history = $this->cached('patch-history-v2', 'patchnotes', function () {
+                return $this->releases->patchHistory();
+            });
+            $history['data'] = $this->releases->patchPageFromHistory($history['data'], $page, $snapshot);
+            return $history;
+        }
+        $headline = $this->cachedReleasePage(1, null);
         $current = $headline['data']['pagination']['snapshot'];
         if ($snapshot !== null && !hash_equals($current, $snapshot)) {
             throw new SnapshotExpired('Snapshot expired');
@@ -85,32 +92,28 @@ class CachedContent
         if ($page === 1) {
             return $headline;
         }
-        $maximumItems = $resource === 'releases' ? ReleaseService::RELEASE_LIMIT
-            : ReleaseService::PATCH_RELEASE_LIMIT * ReleaseService::COMMIT_LIMIT;
         if (!$headline['data']['pagination']['hasMore']
-            || ($page - 1) * ReleaseService::PAGE_SIZE >= $maximumItems) {
+            || ($page - 1) * ReleaseService::PAGE_SIZE >= ReleaseService::RELEASE_LIMIT) {
             $headline['data']['items'] = array();
             $headline['data']['pagination']['page'] = $page;
             $headline['data']['pagination']['hasMore'] = false;
             return $headline;
         }
-        $result = $this->cachedPage($resource, $page, $current);
+        $result = $this->cachedReleasePage($page, $current);
         $result['stale'] = $result['stale'] || $headline['stale'];
         $result['updatedAt'] = min($result['updatedAt'], $headline['updatedAt']);
         return $result;
     }
 
-    private function cachedPage($resource, $page, $snapshot)
+    private function cachedReleasePage($page, $snapshot)
     {
         $accept = $snapshot === null ? null : function ($data) use ($snapshot) {
             return isset($data['pagination']['snapshot']) && is_string($data['pagination']['snapshot'])
                 && hash_equals($snapshot, $data['pagination']['snapshot']);
         };
 
-        return $this->cached($resource . ':' . $page, $resource, function () use ($resource, $page, $snapshot) {
-            return $resource === 'releases'
-                ? $this->releases->releasePage($page, $snapshot)
-                : $this->releases->patchPage($page, $snapshot);
+        return $this->cached('releases:' . $page, 'releases', function () use ($page, $snapshot) {
+            return $this->releases->releasePage($page, $snapshot);
         }, $accept);
     }
 }
