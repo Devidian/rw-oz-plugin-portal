@@ -18,11 +18,13 @@ Aufgaben der jeweiligen Repository-Owner.
   Apache-Fallback lokal prüfen.
 - [x] Bedienung per Tastatur, Theme-Umschaltung und Deep Link im gebauten
   Portal prüfen.
-- [ ] Aktive Domain-Zuordnung und PHP-Webhandler für den Zielordner
+- [x] Aktive Domain-Zuordnung und PHP-Webhandler für den Zielordner
   bestätigen.
 - [x] Erstveröffentlichung mit OZ Tools, OZ GPS und OZ Marketplace freigeben.
-- [ ] Private Pfade, HTTPS-Rewrite und GitHub-Zugriff mit dem aktiven
-  Webhandler prüfen, anschließend die freigegebene Version veröffentlichen.
+- [x] Private Speicheroperationen und HTTPS-Rewrite mit dem aktiven
+  Webhandler prüfen.
+- [ ] GitHub-Zugriff aus dem Webhandler bestätigen und die freigegebene
+  Version veröffentlichen.
 
 ## STRATO-Bestand
 
@@ -61,6 +63,20 @@ STRATOs PHP-CGI 8.4.28 hat die Paketdateien über STDIN ohne Dateiablage
 syntaktisch geprüft. Die ausgehende STRATO-Shell erreichte GitHub.
 Die anonyme Quote stand bei der Prüfung bei null. Ein optionaler dedizierter
 GitHub-Lese-Token kann über die private Konfiguration bereitgestellt werden.
+
+Nach Einrichtung der internen Weiterleitung bestätigte ein temporärer
+HTTPS-Test das Mapping auf `risingworld/plugins`. PHP 8.4.28 war im
+Webhandler aktiv. Der Test bestätigte SPA-Rewrite, die vorgesehenen
+Sicherheitsheader und eigenständige 404-Antworten für fehlende PHP-Pfade
+und Assets. Der Webhandler las in einem privaten Geschwisterverzeichnis
+außerhalb seines Dokument-Roots und konnte dort eine Datei unter Sperre
+schreiben und atomar umbenennen.
+
+Der HTTPS-Abruf vom PHP-Webhandler an GitHub für das öffentliche
+OZ-Tools-Repository ergab HTTP 403 mit verbleibender anonymer Quote 0.
+Der Upload der Portaldateien wartet auf einen erfolgreichen Abruf.
+Der vorgesehene nächste Test verwendet einen dedizierten Lese-Token
+aus der privaten Konfiguration. Die temporären Testdateien wurden entfernt.
 
 ## Validierung des Pakets
 
