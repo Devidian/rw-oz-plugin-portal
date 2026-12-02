@@ -20,10 +20,14 @@ const filteredProjects = computed(() => {
 
 <template>
   <div class="page">
-    <img class="hero-banner" :src="'/portal-banner.webp'" width="1800" height="600" alt="">
-    <p class="eyebrow">Rising World</p>
-    <h1>OZ Plugin Portal</h1>
-    <p class="intro">{{ t('intro') }}</p>
+    <header class="overview-hero">
+      <img class="hero-banner" src="/portal-banner.webp" width="1800" height="600" alt="">
+      <div class="hero-copy">
+        <p class="eyebrow">Rising World</p>
+        <h1>OZ Plugin Portal</h1>
+        <p class="intro">{{ t('intro') }}</p>
+      </div>
+    </header>
     <section class="catalog" aria-labelledby="catalog-heading">
       <div class="section-heading">
         <div><h2 id="catalog-heading">{{ t('projects') }}</h2><p>{{ t('catalogIntro') }}</p></div>

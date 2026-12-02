@@ -21,12 +21,32 @@ a { color: inherit; }
 .legal-footer { padding: 20px clamp(22px, 5vw, 64px); border-top: 1px solid var(--p-content-border-color); }
 .legal-footer nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .page { width: 100%; padding: clamp(32px, 5vw, 76px) clamp(22px, 5vw, 64px); }
-.hero-banner { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; object-position: center; border-radius: 12px; margin-bottom: 36px; }
+.overview-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(240px, 23vw, 300px);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #10191c;
+  color: #fff;
+}
+.hero-banner, .overview-hero::before { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-banner { object-fit: cover; object-position: center; z-index: -2; }
+.overview-hero::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(5 12 14 / 89%), rgb(5 12 14 / 68%) 560px, transparent max(76%, 660px));
+}
+.hero-copy { max-width: 610px; padding: clamp(24px, 4vw, 56px); }
+.overview-hero .hero-copy .eyebrow { color: #a7f3d0; }
+.overview-hero .hero-copy .intro { color: #eef4f3; }
 .eyebrow { text-transform: uppercase; color: var(--p-primary-700); font-size: .78rem; letter-spacing: .12em; font-weight: 700; margin: 0 0 12px; }
 h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); letter-spacing: -.035em; line-height: 1.12; margin: 0; }
 h2 { font-size: 1.22rem; margin: 0; }
 .intro { max-width: 650px; color: var(--p-surface-600); font-size: 1.05rem; line-height: 1.7; margin: 18px 0 0; }
-.catalog { margin-top: 60px; }
+.catalog { margin-top: clamp(36px, 4vw, 60px); }
 .section-heading { display: flex; justify-content: space-between; gap: 20px; align-items: end; margin-bottom: 23px; }
 .section-heading p { color: var(--p-surface-500); margin: 7px 0 0; font-size: .9rem; }
 .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
@@ -57,6 +77,11 @@ h2 { font-size: 1.22rem; margin: 0; }
 .language-button { font-size: .8rem; font-weight: 700; }
 .app-dark .display-button { background: var(--p-surface-800); border-color: var(--p-surface-600); color: var(--p-surface-100); }
 .app-dark .brand-mark { background: var(--p-surface-300); }
+@media (max-width: 1050px) {
+  .overview-hero { align-items: end; }
+  .hero-banner { object-position: 76% center; }
+  .overview-hero::before { background: linear-gradient(0deg, rgb(5 12 14 / 92%) 0%, rgb(5 12 14 / 75%) 54%, rgb(5 12 14 / 18%) 100%); }
+}
 @media (max-width: 760px) {
   .app-shell { display: block; }
   .mobile-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--p-surface-200); }
