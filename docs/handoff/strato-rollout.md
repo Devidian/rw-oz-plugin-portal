@@ -1,4 +1,21 @@
-# Erstveröffentlichung auf STRATO
+# Veröffentlichungen auf STRATO
+
+## Rechtstexte vom 2. Dezember 2026
+
+Der Stand `43a6b3d` wurde nach Bestätigung der Anbieterangaben und
+Rollout-Freigabe veröffentlicht. Impressum und Datenschutzerklärung
+sind über den zweisprachigen Footer und direkt unter `/impressum`
+und `/datenschutz` erreichbar.
+
+Der Rollout ersetzte den HTML-Einstieg nach dem Upload der neuen
+versionierten Assets. Die Prüfsummen aller acht Frontend-Dateien
+stimmten auf STRATO und über HTTPS überein. Chromium bestätigte
+Desktop- und Mobilansicht, Sprachwechsel, Kontaktlinks, Direktaufrufe
+und den Footer auf einer Plugin-Seite. Die API lieferte 16 Einträge.
+
+`risingworld/plugins-private/.rollouts/43a6b3d-20261202125111/rollback.sh`
+stellt den gesicherten HTML-Einstieg wieder her. Die Assets des
+vorherigen Stands sind weiterhin vorhanden.
 
 ## Katalog- und UI-Rollout vom 30. November 2026
 
