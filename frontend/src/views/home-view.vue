@@ -3,16 +3,17 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
-import { t } from '../i18n'
+import { locale, projectSummary, t } from '../i18n'
 import type { ProjectSummary } from '../interfaces/project'
 
 const props = defineProps<{ projects: ProjectSummary[], loading: boolean, failed: boolean }>()
 defineEmits<{ retry: [] }>()
 const search = ref('')
 const filteredProjects = computed(() => {
-  const query = search.value.trim().toLocaleLowerCase('de')
+  const searchLocale = locale()
+  const query = search.value.trim().toLocaleLowerCase(searchLocale)
   return props.projects.filter((project) =>
-    `${project.displayName} ${project.summary ?? ''}`.toLocaleLowerCase('de').includes(query),
+    `${project.displayName} ${projectSummary(project) ?? ''}`.toLocaleLowerCase(searchLocale).includes(query),
   )
 })
 </script>
@@ -41,7 +42,7 @@ const filteredProjects = computed(() => {
       <div v-else class="project-grid">
         <RouterLink v-for="project in filteredProjects" :key="project.slug" class="project-card" :to="{ name: 'project', params: { slug: project.slug } }">
           <span class="card-top"><strong>{{ project.displayName }}</strong><span v-if="project.example" class="example">{{ t('example') }}</span></span>
-          <span>{{ project.summary || t('noSummary') }}</span>
+          <span>{{ projectSummary(project) || t('noSummary') }}</span>
           <span class="card-action">{{ t('openProject') }} <span aria-hidden="true">→</span></span>
         </RouterLink>
       </div>

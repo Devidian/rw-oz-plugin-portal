@@ -15,6 +15,7 @@ export interface ProjectSummary {
   slug: string
   displayName: string
   summary: string | null
+  summaryEn?: string
   example: boolean
 }
 

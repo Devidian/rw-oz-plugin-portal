@@ -31,6 +31,8 @@ class ProjectCatalog
                 || trim($project['displayName']) === ''
                 || !array_key_exists('summary', $project)
                 || (!is_string($project['summary']) && $project['summary'] !== null)
+                || (array_key_exists('summaryEn', $project)
+                    && (!is_string($project['summaryEn']) || trim($project['summaryEn']) === ''))
                 || !is_bool($project['example'])
                 || isset($this->projects[$project['slug']])) {
                 throw new RuntimeException('Invalid project catalog');
@@ -76,6 +78,9 @@ class ProjectCatalog
                 'summary' => $project['summary'],
                 'example' => $project['example'],
             );
+            if (isset($project['summaryEn'])) {
+                $this->projects[$project['slug']]['summaryEn'] = $project['summaryEn'];
+            }
         }
     }
 

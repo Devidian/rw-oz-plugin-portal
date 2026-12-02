@@ -12,14 +12,17 @@ Erfolgsformat: `{"apiVersion":1,"data":…,"updatedAt":null,"stale":false}`.
 `updatedAt` ist bei Cache-Daten ein UTC-Zeitstempel in ISO 8601. M1 liefert
 statische Konfigurationsdaten, daher gelten `null` und `false`.
 
-`Project` enthält genau die für M1 erforderlichen Felder:
+Katalogeinträge enthalten folgende Felder:
 
 | Feld | Typ |
 | --- | --- |
 | `slug` | ASCII-Zeichenfolge bis 64 Zeichen nach Muster `[a-z0-9]+(?:-[a-z0-9]+)*` |
 | `displayName` | nichtleere Zeichenfolge |
-| `summary` | Zeichenfolge oder `null` |
+| `summary` | Standard-Kurzbeschreibung als Zeichenfolge oder `null` |
+| `summaryEn` | Optionale, nichtleere englische Kurzbeschreibung als Zeichenfolge |
 | `example` | Boolean, der sichtbar gekennzeichnete Beispieldaten identifiziert |
+
+Die englische Oberfläche verwendet `summary`, wenn `summaryEn` fehlt.
 
 Die serverseitige Standardkonfiguration ist leer. Nur der lokale Start mit
 `OZ_PORTAL_EXAMPLES=1` aktiviert das Projekt `beispiel-plugin`. Es trägt keine

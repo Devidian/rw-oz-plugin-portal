@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
 import HistoryList from '../components/history-list.vue'
-import { locale, t } from '../i18n'
+import { locale, projectSummary, t } from '../i18n'
 import { ApiError, getDocument, getProject } from '../services/api'
 import { renderMarkdown, safeExternalUrl, safeProjectUrl } from '../services/markdown'
 import type { ApiResponse, DocumentType, Project, ProjectDocument, ProjectSummary } from '../interfaces/project'
@@ -110,7 +110,7 @@ watch([() => props.slug, currentType], loadDocument, { immediate: true })
       <p v-if="loading" class="state" role="status">{{ t('loadingProject') }}</p>
       <p class="eyebrow">{{ t('project') }} <span v-if="visibleProject.example">· {{ t('example') }}</span></p>
       <h1>{{ visibleProject.displayName }}</h1>
-      <p class="intro">{{ visibleProject.summary || t('noSummary') }}</p>
+      <p class="intro">{{ projectSummary(catalogProject) || projectSummary(visibleProject) || t('noSummary') }}</p>
       <div v-if="failed" class="state" role="alert">
         <p>{{ t('projectFailed') }}</p>
         <Button :label="t('retry')" outlined @click="loadProject" />

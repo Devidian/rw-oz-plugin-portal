@@ -2,11 +2,13 @@
 import { mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { describe, expect, it } from 'vitest'
+import { language } from '../i18n'
+import type { ProjectSummary } from '../interfaces/project'
 import HomeView from './home-view.vue'
 
 const sample = { slug: 'beispiel-plugin', displayName: 'Beispiel-Plugin', summary: null, example: true }
 
-function mountHome(props: { projects: typeof sample[], loading: boolean, failed: boolean }) {
+function mountHome(props: { projects: ProjectSummary[], loading: boolean, failed: boolean }) {
   return mount(HomeView, {
     props,
     global: { plugins: [PrimeVue], stubs: { RouterLink: { template: '<a><slot /></a>' } } },
@@ -34,5 +36,29 @@ describe('Projektübersicht', () => {
     expect(wrapper.get('[role="status"]').text()).toContain('geladen')
     await wrapper.setProps({ loading: false })
     expect(wrapper.text()).toContain('Noch keine Projekte verfügbar')
+  })
+
+  it('übersetzt Kurzbeschreibungen und durchsucht die sichtbare Fassung', async () => {
+    const wrapper = mountHome({
+      projects: [
+        { slug: 'oz-gps', displayName: 'OZ GPS', summary: 'Schnellreise zu Wegpunkten', summaryEn: 'Fast travel to waypoints', example: false },
+        { ...sample, summary: 'Beschreibung ohne Übersetzung' },
+      ],
+      loading: false,
+      failed: false,
+    })
+    expect(wrapper.text()).toContain('Schnellreise zu Wegpunkten')
+    try {
+      language.value = 'en'
+      await wrapper.vm.$nextTick()
+      expect(wrapper.text()).toContain('Fast travel to waypoints')
+      expect(wrapper.text()).toContain('Beschreibung ohne Übersetzung')
+      await wrapper.get('input').setValue('WAYPOINTS')
+      expect(wrapper.findAll('.project-card')).toHaveLength(1)
+      expect(wrapper.get('.project-card').text()).toContain('OZ GPS')
+    } finally {
+      language.value = 'de'
+      wrapper.unmount()
+    }
   })
 })

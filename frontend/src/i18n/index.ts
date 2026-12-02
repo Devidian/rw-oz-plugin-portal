@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue'
+import type { ProjectSummary } from '../interfaces/project'
 
 export type Language = 'de' | 'en'
 const storageKey = 'oz-portal-language'
@@ -118,4 +119,8 @@ export function t(key: MessageKey): string {
 }
 export function locale(): string {
   return language.value === 'de' ? 'de-DE' : 'en-GB'
+}
+
+export function projectSummary(project?: ProjectSummary | null): string | null {
+  return (language.value === 'en' ? project?.summaryEn : null) || project?.summary || null
 }
