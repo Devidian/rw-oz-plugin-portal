@@ -1,5 +1,20 @@
 # Veröffentlichungen auf STRATO
 
+## Übersichtsseite vom 2. Dezember 2026
+
+Der Stand `468ce7e` wurde nach Freigabe auf STRATO aktiviert. Die
+Überschrift und Einleitung liegen auf dem Banner. Die 16 Plugin-Kacheln
+haben jeweils eine deutsche und englische Kurzbeschreibung.
+
+Die Prüfsummen des Pakets stimmten auf STRATO. Über HTTPS wurden die
+Frontend-Assets, die Direktlinks zu Installation und Rechtstexten
+sowie alle 32 Texte im API-Katalog geprüft. Chromium bestätigte das
+Banner und den Sprachwechsel bei 360, 820 und 2300 Pixeln.
+
+`risingworld/plugins-private/.rollouts/468ce7e-20261202141320/rollback.sh`
+stellt den gesicherten HTML-Einstieg und die beiden Katalogdateien
+wieder her. Die versionierten Assets des vorherigen Stands sind vorhanden.
+
 ## Rechtstexte vom 2. Dezember 2026
 
 Der Stand `43a6b3d` wurde nach Bestätigung der Anbieterangaben und
