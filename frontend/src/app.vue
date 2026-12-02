@@ -52,9 +52,10 @@ const menuItems = computed(() => projects.value.flatMap((project) => {
 }))
 
 watch([route, projects, language], () => {
+  const legalTitle = route.name === 'imprint' || route.name === 'privacy' ? t(route.name) : undefined
   const project = projects.value.find((item) => item.slug === route.params.slug)
   const section = sections.value.find((item) => item.section === route.params.section)
-  const parts = [project?.displayName, project && section?.label, 'OZ Plugin Portal'].filter(Boolean)
+  const parts = [legalTitle, project?.displayName, project && section?.label, 'OZ Plugin Portal'].filter(Boolean)
   globalThis.document.title = parts.join(' · ')
 }, { immediate: true })
 
@@ -97,10 +98,18 @@ onMounted(loadProjects)
         </Menu>
       </nav>
     </aside>
-    <main id="main-content" class="main-content" tabindex="-1">
-      <RouterView v-slot="{ Component }">
-        <component :is="Component" :projects="projects" :loading="loading" :failed="failed" @retry="loadProjects" />
-      </RouterView>
-    </main>
+    <div class="content-column">
+      <main id="main-content" class="main-content" tabindex="-1">
+        <RouterView v-slot="{ Component }">
+          <component :is="Component" :projects="projects" :loading="loading" :failed="failed" @retry="loadProjects" />
+        </RouterView>
+      </main>
+      <footer class="legal-footer">
+        <nav :aria-label="t('legalNavigation')">
+          <RouterLink :to="{ name: 'imprint' }">{{ t('imprint') }}</RouterLink>
+          <RouterLink :to="{ name: 'privacy' }">{{ t('privacy') }}</RouterLink>
+        </nav>
+      </footer>
+    </div>
   </div>
 </template>

@@ -12,6 +12,7 @@ function savedLanguage(): Language {
 }
 
 export const language = ref<Language>(savedLanguage())
+document.documentElement.lang = language.value
 watch(language, (value) => {
   document.documentElement.lang = value
   try {
@@ -19,7 +20,7 @@ watch(language, (value) => {
   } catch {
     // The current session still retains the selected language.
   }
-}, { immediate: true })
+})
 
 export function toggleLanguage() {
   language.value = language.value === 'de' ? 'en' : 'de'
@@ -37,6 +38,11 @@ const messages = {
   openMenu: ['Menü öffnen', 'Open menu'],
   closeMenu: ['Menü schließen', 'Close menu'],
   navigation: ['Hauptnavigation', 'Main navigation'],
+  legalNavigation: ['Rechtliche Informationen', 'Legal information'],
+  imprint: ['Impressum', 'Imprint'],
+  privacy: ['Datenschutzerklärung', 'Privacy policy'],
+  serviceProvider: ['Anbieter des OZ Plugin Portals', 'OZ Plugin Portal provider'],
+  dataController: ['Verantwortlicher', 'Data controller'],
   intro: ['Entdecke Plugins und ihre Dokumentation für deinen Rising-World-Server.', 'Explore plugins and their documentation for your Rising World server.'],
   catalogIntro: ['Alle verfügbaren Plugins im Überblick.', 'Browse the available plugins.'],
   search: ['Projekte suchen', 'Search projects'],
