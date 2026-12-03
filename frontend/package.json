@@ -1,7 +1,7 @@
 {
   "name": "rw-oz-plugin-portal-frontend",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "packageManager": "yarn@4.18.1",
   "scripts": {
@@ -32,8 +32,13 @@
     "typescript": "^5.8.0",
     "typescript-eslint": "^8.0.0",
     "vite": "^7.0.0",
-    "vitest": "^4.1.11",
+    "vitest": "~4.1.12",
     "vue-eslint-parser": "^10.4.2",
     "vue-tsc": "^3.0.0"
+  },
+  "resolutions": {
+    "editorconfig/minimatch": "^11.0.10",
+    "js-beautify/glob": "^14.0.6",
+    "node-gyp/tar": "8.0.2"
   }
 }
