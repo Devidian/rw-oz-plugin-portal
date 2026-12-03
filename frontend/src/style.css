@@ -10,12 +10,27 @@ a { color: inherit; }
 .brand-mark { object-fit: contain; border-radius: 10px; width: 48px; height: 48px; }
 .brand strong, .brand small { display: block; }
 .brand small { color: var(--p-surface-500); margin-top: 3px; }
-.home-link { display: block; text-decoration: none; padding: 11px 12px; border-radius: 7px; font-weight: 600; }
-.home-link.router-link-active { background: var(--p-primary-50); color: var(--p-primary-700); }
+.sidebar .sidebar-link {
+  display: block; text-decoration: none; padding: 9px 12px; border-radius: var(--p-content-border-radius);
+  color: var(--p-text-color, inherit); overflow-wrap: anywhere;
+}
+.sidebar .sidebar-link:hover { background: var(--p-content-hover-background); color: var(--p-content-hover-color); }
+.sidebar .sidebar-link[aria-current="page"] { background: var(--p-highlight-background); color: var(--p-highlight-color); font-weight: 600; }
+.sidebar .sidebar-link[aria-current="page"]:hover,
+.sidebar .sidebar-link[aria-current="page"]:focus-visible { background: var(--p-highlight-focus-background); color: var(--p-highlight-focus-color); }
+.sidebar .sidebar-link:focus-visible { outline: 2px solid var(--p-primary-color); outline-offset: -2px; }
+.home-link, .guide-group-link { font-weight: 600; }
+.guide-navigation { margin-top: 6px; }
+.guide-nav-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+.guide-nav-list { list-style: none; padding-inline-start: 14px; margin: 3px 0; }
+.sidebar .guide-disclosure {
+  min-width: 44px; min-height: 44px; border: 0; background: transparent; cursor: pointer;
+}
+.guide-disclosure svg { display: block; width: 16px; height: 16px; }
+.guide-disclosure[aria-expanded="true"] svg { transform: rotate(90deg); }
 .nav-heading { margin: 30px 12px 10px; color: var(--p-surface-500); font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; }
 .nav-message { padding: 0 12px; font-size: .875rem; color: var(--p-surface-600); line-height: 1.5; }
 .project-menu { width: 100%; border: 0; }
-.project-link-active { background: var(--p-primary-50); color: var(--p-primary-700); font-weight: 600; }
 .content-column { display: flex; flex-direction: column; min-width: 0; }
 .main-content { flex: 1; min-width: 0; }
 .legal-footer { padding: 20px clamp(22px, 5vw, 64px); border-top: 1px solid var(--p-content-border-color); }
@@ -94,7 +109,7 @@ h2 { font-size: 1.22rem; margin: 0; }
   .search-label input { width: 100%; }
 }
 .project-parent { font-weight: 700; }
-.project-child { padding-left: 28px; font-size: .9rem; }
+.sidebar .project-child { padding-inline-start: 28px; font-size: .9rem; }
 .metadata { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; margin: 24px 0; }
 .metadata div { min-width: 0; }
 .metadata dt { font-size: .8rem; color: var(--p-surface-500); margin-bottom: 5px; }
@@ -103,6 +118,9 @@ h2 { font-size: 1.22rem; margin: 0; }
 .markdown { line-height: 1.7; overflow-wrap: anywhere; }
 .markdown img { max-width: 100%; height: auto; }
 .markdown pre { overflow-x: auto; padding: 16px; background: var(--p-surface-100); border-radius: 8px; }
+.guide-content a, .guide-index a, .project-guides a { color: var(--p-primary-color); text-underline-offset: .15em; }
+.project-guides { margin-top: 18px; }
+.project-guides ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 0; padding: 0; list-style: none; }
 .markdown table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
 .markdown td, .markdown th { border: 1px solid var(--p-surface-300); padding: 8px; }
 .document-note { color: var(--p-surface-500); font-size: .85rem; }

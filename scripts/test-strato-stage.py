@@ -74,7 +74,10 @@ DirectoryIndex index.html
         base = f'http://127.0.0.1:{apacheport}'
         status, headers, index = wait(base + '/', proc)
         assert status == 200
-        assert get(base + '/plugins/example/installation')[2] == index
+        for path in ('/plugins/example/installation', '/guides/plugin-installation',
+                     '/infrastructure/rising-world-manager/self-hosted'):
+            status, _, page = get(base + path)
+            assert status == 200 and page == index, path
         for path in ('/assets/missing.js', '/php/missing.php'):
             assert get(base + path)[0] == 404, path
         for path in ('/.secret', '/.htaccess'):

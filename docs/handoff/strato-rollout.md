@@ -1,5 +1,44 @@
 # Veröffentlichungen auf STRATO
 
+## Erster Versionsstand `v0.1.0`
+
+Der lokale Git-Tag `v0.1.0` hält den am 3. Dezember 2026 live
+abgenommenen Portalstand fest. Der Neubau aus diesem Quellstand erzeugte
+ein identisches SHA-256-Manifest zum freigegebenen STRATO-Paket der
+Leitfaden-Korrekturen. Über HTTPS stimmten alle 15 öffentlich
+ausgelieferten Paketdateien überein. Die API lieferte 16 Plugins.
+
+## Korrekturen an Leitfäden vom 3. Dezember 2026
+
+Nach Freigabe wurde das Frontend mit der aktuellen Beschreibung der
+Satellitenebene und den bereinigten GIRS-Verweisen aktiviert. Die
+Prüfsummen, Direktaufrufe und der Katalog mit 16 Plugins wurden über
+HTTPS geprüft. Chromium bestätigte die Beschreibung auf Deutsch und
+Englisch sowie den GIRS-Link bei Global Intercom und seine Entfernung bei
+Discord Connect.
+
+`risingworld/plugins-private/.rollouts/guide-fixes-20261203075004/rollback.sh`
+stellt den gesicherten HTML-Einstieg wieder her. Die Assets des
+vorherigen Stands sind weiterhin vorhanden.
+
+Die korrigierten PluginAPI-Hinweise in 15 Plugin-READMEs und der
+Maven-Template-README sowie die Satellitenbeschreibung im
+Renderer-Repository wurden als reine Dokumentations-Commits auf GitHub
+veröffentlicht.
+
+## Ökosystem-Leitfäden vom 2. Dezember 2026
+
+Nach gesondertem Upload-Auftrag wurde das lokal geprüfte Frontend aktiviert.
+Über HTTPS wurden alle zehn neuen Direktaufrufe und die Prüfsummen aller
+zwölf Frontend-Dateien verifiziert. Chromium bestätigte Seitennavigation,
+Direktaufruf, Dunkelmodus, Sprachwechsel, Mobilansicht und den Link von der
+Stargate-Pluginseite zum zugehörigen Leitfaden. Die API lieferte 16 Projekte
+mit ihren zweisprachigen Kurzbeschreibungen.
+
+`risingworld/plugins-private/.rollouts/guides-20261202222244/rollback.sh`
+stellt den gesicherten HTML-Einstieg wieder her. Die versionierten Assets
+des vorherigen Stands sind weiterhin vorhanden.
+
 ## Übersichtsseite vom 2. Dezember 2026
 
 Der Stand `468ce7e` wurde nach Freigabe auf STRATO aktiviert. Die

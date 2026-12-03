@@ -51,6 +51,25 @@ function documentUrl(value: string, document: ProjectDocument, repositoryUrl: st
 
 /** Only normalized link and image targets are passed to the sanitizer. */
 export function renderMarkdown(markdown: string, document: ProjectDocument, repositoryUrl: string | null): string {
+  return renderWithLinks(markdown, (target, image) => documentUrl(target, document, repositoryUrl, image))
+}
+
+/** Bundled portal guides may link to local routes and public HTTPS references. */
+export function renderGuideMarkdown(markdown: string): string {
+  return renderWithLinks(markdown, (target, image) => {
+    if (/[\\\u0000-\u0020\u007f]/.test(target) || /%5c|%2f|%00/i.test(target)) return null
+    if (image) return /^\/guide-assets\/[a-z\d][a-z\d.-]*\.(?:png|webp|svg)$/.test(target) ? target : null
+    if (target.startsWith('#') || /^\/(?!\/)/.test(target)) return target
+    try {
+      const url = new URL(target)
+      return url.protocol === 'https:' && !url.username && !url.password && !url.port ? url.href : null
+    } catch {
+      return null
+    }
+  })
+}
+
+function renderWithLinks(markdown: string, normalize: (target: string, image: boolean) => string | null): string {
   const parser = new MarkdownIt({ html: false, linkify: false })
   const tokens = parser.parse(markdown, {})
   for (const block of tokens) {
@@ -59,7 +78,7 @@ export function renderMarkdown(markdown: string, document: ProjectDocument, repo
       if (image || token.type === 'link_open') {
         const name = image ? 'src' : 'href'
         const target = token.attrGet(name)
-        const safe = typeof target === 'string' ? documentUrl(target, document, repositoryUrl, image) : null
+        const safe = typeof target === 'string' ? normalize(target, image) : null
         if (safe) token.attrSet(name, safe)
         else {
           const index = token.attrIndex(name)

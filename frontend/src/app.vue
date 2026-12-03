@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import Menu from 'primevue/menu'
 import Button from 'primevue/button'
 import ThemeSelect from './components/theme-select.vue'
+import GuideNavigation from './components/guide-navigation.vue'
 import { language, t, toggleLanguage } from './i18n'
 import { getProjects } from './services/api'
 import type { ProjectSummary } from './interfaces/project'
@@ -52,10 +53,10 @@ const menuItems = computed(() => projects.value.flatMap((project) => {
 }))
 
 watch([route, projects, language], () => {
-  const legalTitle = route.name === 'imprint' || route.name === 'privacy' ? t(route.name) : undefined
+  const title = route.meta.title ?? (route.name === 'imprint' || route.name === 'privacy' ? route.name : undefined)
   const project = projects.value.find((item) => item.slug === route.params.slug)
   const section = sections.value.find((item) => item.section === route.params.section)
-  const parts = [legalTitle, project?.displayName, project && section?.label, 'OZ Plugin Portal'].filter(Boolean)
+  const parts = [title && t(title), project?.displayName, project && section?.label, 'OZ Plugin Portal'].filter(Boolean)
   globalThis.document.title = parts.join(' · ')
 }, { immediate: true })
 
@@ -81,7 +82,8 @@ onMounted(loadProjects)
         </button>
       </div>
       <nav :aria-label="t('navigation')">
-        <RouterLink class="home-link" to="/" @click="navigationOpen = false">{{ t('overview') }}</RouterLink>
+        <RouterLink class="sidebar-link home-link" to="/" @click="navigationOpen = false">{{ t('overview') }}</RouterLink>
+        <GuideNavigation @navigate="navigationOpen = false" />
         <h2 class="nav-heading">{{ t('projects') }}</h2>
         <p v-if="loading" class="nav-message" role="status">{{ t('loadingProjects') }}</p>
         <div v-else-if="failed" class="nav-message" role="alert">
@@ -92,7 +94,7 @@ onMounted(loadProjects)
         <Menu v-else :model="menuItems" :aria-label="t('projects')" class="project-menu">
           <template #item="{ item, label, props: itemProps }">
             <RouterLink v-slot="{ href, navigate }" :to="item.route" custom>
-              <a :href="href" v-bind="itemProps.action" :class="{ 'project-link-active': item.active && item.child, 'project-child': item.child, 'project-parent': item.active && !item.child }" :aria-current="item.active && item.child ? 'page' : undefined" @click="navigationOpen = false; navigate($event)">{{ label }}</a>
+              <a :href="href" v-bind="itemProps.action" class="sidebar-link" :class="{ 'project-child': item.child, 'project-parent': item.active && !item.child }" :aria-current="item.active && item.child ? 'page' : undefined" @click="navigationOpen = false; navigate($event)">{{ label }}</a>
             </RouterLink>
           </template>
         </Menu>

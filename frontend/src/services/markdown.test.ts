@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { renderMarkdown, safeExternalUrl } from './markdown'
+import { renderGuideMarkdown, renderMarkdown, safeExternalUrl } from './markdown'
 import type { ProjectDocument } from '../interfaces/project'
 
 const ref = '0123456789abcdef0123456789abcdef01234567'
@@ -16,6 +16,16 @@ const document: ProjectDocument = {
 const repository = 'https://github.com/Example/project'
 
 describe('Markdown-Darstellung', () => {
+  it('beschränkt die erweiterten Linkregeln auf mitgelieferte Leitfäden', () => {
+    const markdown = '[Portal](/guides/plugin-updates) [Quelle](https://example.org/docs) [Unsicher](//example.org/docs) ![Extern](https://example.org/icon.png)'
+    const root = globalThis.document.createElement('div')
+    root.innerHTML = renderGuideMarkdown(markdown)
+    expect([...root.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual([
+      '/guides/plugin-updates', 'https://example.org/docs', null,
+    ])
+    expect(root.querySelector('img')?.hasAttribute('src')).toBe(false)
+    expect(renderMarkdown(markdown, document, repository)).not.toContain('example.org')
+  })
   it('bindet relative Links und Bilder an Repository und Commit', () => {
     const html = renderMarkdown('[Anleitung](../installation.md) ![Bild](images/picture.png)', document, repository)
     expect(html).toContain(`href="https://github.com/Example/project/blob/${ref}/installation.md"`)

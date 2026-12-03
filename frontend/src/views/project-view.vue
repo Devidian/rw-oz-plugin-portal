@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
 import HistoryList from '../components/history-list.vue'
+import { guides, relatedGuides, type GuideId } from '../guides/catalog'
 import { locale, projectSummary, t } from '../i18n'
 import { ApiError, getDocument, getProject } from '../services/api'
 import { renderMarkdown, safeExternalUrl, safeProjectUrl } from '../services/markdown'
@@ -10,6 +11,14 @@ import type { ApiResponse, DocumentType, Project, ProjectDocument, ProjectSummar
 
 const props = defineProps<{ slug: string, section?: string, projects?: ProjectSummary[] }>()
 const catalogProject = computed(() => props.projects?.find((item) => item.slug === props.slug))
+const projectGuides = computed(() => {
+  const ids = new Set<GuideId>(relatedGuides[props.slug] ?? [])
+  if (props.section === 'installation') {
+    ids.add('plugin-installation')
+    ids.add('plugin-updates')
+  }
+  return [...ids].map(id => guides[id])
+})
 const project = ref<Project | null>(null)
 const visibleProject = computed<Project | null>(() => project.value ?? (catalogProject.value ? {
   ...catalogProject.value,
@@ -111,6 +120,13 @@ watch([() => props.slug, currentType], loadDocument, { immediate: true })
       <p class="eyebrow">{{ t('project') }} <span v-if="visibleProject.example">· {{ t('example') }}</span></p>
       <h1>{{ visibleProject.displayName }}</h1>
       <p class="intro">{{ projectSummary(catalogProject) || projectSummary(visibleProject) || t('noSummary') }}</p>
+      <nav v-if="projectGuides.length" class="project-guides" :aria-label="t('relatedGuides')">
+        <ul>
+          <li v-for="guide in projectGuides" :key="guide.path">
+            <RouterLink :to="guide.path">{{ t(guide.title) }}</RouterLink>
+          </li>
+        </ul>
+      </nav>
       <div v-if="failed" class="state" role="alert">
         <p>{{ t('projectFailed') }}</p>
         <Button :label="t('retry')" outlined @click="loadProject" />

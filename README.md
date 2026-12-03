@@ -1,8 +1,11 @@
 # OZ Plugin Portal
 
-Eigenständiges Webprojekt für die öffentliche Dokumentation und Releases von
-Rising-World-Plugins des Omega-Zirkels. Der lokale Katalog-Durchstich besteht
-aus einer Vue-3-Anwendung mit PrimeVue 4 und einer PHP-JSON-API.
+Das OZ Plugin Portal dokumentiert öffentlich die Rising-World-Plugins des
+Omega-Zirkels. Version `0.1.0` hält den ersten live abgenommenen Stand fest.
+Er enthält 16 Plugins, acht zweisprachige Leitfäden, GitHub-READMEs, Releases,
+Downloads und Patch Notes. Die Vue-Anwendung und die PHP-JSON-API laufen
+auf STRATO. [Live-Portal](https://rw-plugins.omega-zirkel.de/) ·
+[Rollout-Nachweis](docs/handoff/strato-rollout.md)
 
 ## Lokal starten
 
