@@ -84,6 +84,10 @@ Die PHP-Tests starten eigene lokale Server. Der Vite-Build liegt in
 Build und dem öffentlichen Einstieg `php/rest.php`. Die PHP-Konfiguration
 und Implementierung bleiben in einem separaten privaten Verzeichnis.
 
+Für einen eigenen statischen Build blendet
+`VITE_PROJECT_SUPPORT_ENABLED=false corepack yarn build` den optionalen
+Abschnitt zur Projektunterstützung im Impressum aus.
+
 ## STRATO-Paket vorbereiten
 
 `python3 scripts/package-strato.py <leerer-paketordner>` paketiert einen

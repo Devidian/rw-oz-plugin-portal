@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import ProjectSupport from '../components/project-support.vue'
 import { language, t } from '../i18n'
 
 defineProps<{ section: 'imprint' | 'privacy' }>()
+const projectSupportEnabled = import.meta.env.VITE_PROJECT_SUPPORT_ENABLED?.trim() !== 'false'
 </script>
 
 <template>
@@ -51,6 +53,7 @@ defineProps<{ section: 'imprint' | 'privacy' }>()
     <RouterLink :to="{ name: section === 'imprint' ? 'privacy' : 'imprint' }">
       {{ t(section === 'imprint' ? 'privacy' : 'imprint') }}
     </RouterLink>
+    <ProjectSupport v-if="section === 'imprint' && projectSupportEnabled" />
   </article>
 </template>
 
