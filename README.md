@@ -2,7 +2,7 @@
 
 Das OZ Plugin Portal dokumentiert öffentlich die Rising-World-Plugins des
 Omega-Zirkels. Version `0.1.0` hält den ersten live abgenommenen Stand fest.
-Er enthält 17 Plugins, acht zweisprachige Leitfäden, GitHub-READMEs, Releases,
+Der Katalog im Repository enthält 18 Plugins, acht zweisprachige Leitfäden, GitHub-READMEs, Releases,
 Downloads und Patch Notes. Die Vue-Anwendung und die PHP-JSON-API laufen
 auf STRATO. [Live-Portal](https://rw-plugins.omega-zirkel.de/) ·
 [Rollout-Nachweis](docs/handoff/strato-rollout.md)
