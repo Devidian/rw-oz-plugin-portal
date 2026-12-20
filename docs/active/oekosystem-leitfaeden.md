@@ -61,3 +61,20 @@ im Spiel und Starts eigener Infrastrukturinstanzen stehen noch aus.
 Der nachfolgend beauftragte STRATO-Upload und die Live-Prüfung sind im
 [Rollout-Nachweis](../handoff/strato-rollout.md#ökosystem-leitfäden-vom-2-dezember-2026)
 festgehalten.
+
+## Entwicklerbereich und Projektnavigation
+
+Ziel ist eine gemeinsame, responsiv bedienbare Navigation. Risiken sind fehlende
+Schriftzeichen, alte Cacheeinträge und abweichende Anbieter-Versionen.
+Alle Änderungen bleiben im Portal. Prüfprofil B gilt für Navigation und Projekt-API.
+
+- [x] Lokale Flaggen und unabhängige Gruppen mit Direktaufruf prüfen.
+- [x] Optionale GitHub-Felder aus dem Projektabruf mit Fixtures prüfen.
+- [x] Vier Leitfäden in beiden Sprachen an den Anbieterquellen prüfen und bauen.
+
+Lokal geprüft mit ESLint, TypeScript, Vitest, Vite, PHP-Fixtures und HTTP-Tests.
+Chromium hat den Build bei 390 und 1280 Pixeln in beiden Farbschemata mit
+simulierten API-Antworten geprüft. Beide Java-Beispiele kompilieren mit JDK 25
+und der PluginAPI der Vorlage ohne OZ-JARs. Live-GitHub und Spielbetrieb
+wurden nicht getestet. Bei Tools-Updates die abweichende README-Aussage
+zu externen Repositories erneut mit dem Update-Dienst vergleichen.

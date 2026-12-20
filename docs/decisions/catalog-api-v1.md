@@ -41,3 +41,11 @@ Fehlercodes bleiben sprachunabhängig.
 Die SPA besitzt in M1 die Routen `/`, `/plugins/:slug` und eine Auffangroute.
 Die API kennt nur konfigurierte Slugs. Die weiteren Ressourcen erhalten vor
 ihrer Umsetzung ergänzende Verträge.
+
+### Repository-Aktionen
+
+Die Projektantwort kann neben `repositoryUrl` die booleschen Felder
+`hasIssues` und `hasDiscussions` enthalten. Nur explizites GitHub-`true`
+aktiviert den jeweiligen Link. Alte Cacheeinträge ohne diese Angaben bleiben
+gültig. Die Felder werden beim regulären Projektabruf mit der Standardbranch-
+Information aktualisiert und teilen deren Cache und Ausfallverhalten.

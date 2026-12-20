@@ -8,7 +8,7 @@ describe('Sprache', () => {
     language.value = 'de'
     toggleLanguage()
     await nextTick()
-    expect(t('projects')).toBe('Projects')
+    expect(t('projects')).toBe('Git Plugin Projects')
     expect(document.documentElement.lang).toBe('en')
     expect(localStorage.getItem('oz-portal-language')).toBe('en')
     toggleLanguage()

@@ -29,7 +29,12 @@ export function toggleLanguage() {
 
 const messages = {
   overview: ['Übersicht', 'Overview'],
-  projects: ['Projekte', 'Projects'],
+  projects: ['Git-Plugin-Projekte', 'Git Plugin Projects'],
+  developers: ['Für Entwickler', 'For Developers'],
+  templateGuide: ['Maven-Vorlage', 'Maven Template'],
+  ecosystemApis: ['APIs im OZ-Ökosystem', 'OZ Ecosystem APIs'],
+  optionalOz: ['Optionale OZ-Integration', 'Optional OZ Integration'],
+  automaticUpdates: ['Automatische Plugin-Updates', 'Automatic Plugin Updates'],
   loadingProjects: ['Projekte werden geladen …', 'Loading projects …'],
   projectsFailed: ['Projekte konnten nicht geladen werden.', 'Could not load projects.'],
   retry: ['Erneut versuchen', 'Try again'],

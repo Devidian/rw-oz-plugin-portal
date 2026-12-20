@@ -79,3 +79,20 @@ describe('Aktualität der Projektansicht', () => {
   })
 
 })
+
+it.each([
+  [true, false, ['/issues']],
+  [false, true, ['/discussions']],
+  [true, true, ['/issues', '/discussions']],
+  [undefined, undefined, []],
+] as const)('zeigt nur bestätigte GitHub-Funktionen %s/%s', async (hasIssues, hasDiscussions, paths) => {
+  const repositoryUrl = 'https://github.com/Owner/Example'
+  vi.mocked(getProject).mockResolvedValue({
+    apiVersion: 1, stale: false, updatedAt: null, data: { ...project, repositoryUrl, hasIssues, hasDiscussions },
+  })
+  vi.mocked(getDocument).mockResolvedValue({ apiVersion: 1, stale: false, updatedAt: null, data: missingDocument })
+  const wrapper = mountProject()
+  await flushPromises()
+  expect(wrapper.findAll('.repository-actions a').map(link => link.attributes('href')))
+    .toEqual(['', ...paths].map(path => repositoryUrl + path))
+})

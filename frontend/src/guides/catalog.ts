@@ -3,6 +3,7 @@ import type { MessageKey } from '../i18n'
 export const guideGroups = {
   gettingStarted: { title: 'gettingStarted', path: '/guides' },
   infrastructure: { title: 'infrastructure', path: '/infrastructure' },
+  developers: { title: 'developers', path: '/developers' },
 } as const
 
 export type GuideGroup = keyof typeof guideGroups
@@ -10,6 +11,10 @@ export type GuideGroup = keyof typeof guideGroups
 type Guide = { title: MessageKey, path: string, group: GuideGroup, parent?: string }
 
 export const guides = {
+  'maven-template': { title: 'templateGuide', path: '/developers/maven-template', group: 'developers' },
+  'ecosystem-apis': { title: 'ecosystemApis', path: '/developers/ecosystem-apis', group: 'developers' },
+  'optional-oz': { title: 'optionalOz', path: '/developers/optional-oz', group: 'developers' },
+  'automatic-updates': { title: 'automaticUpdates', path: '/developers/automatic-updates', group: 'developers' },
   'plugin-installation': { title: 'pluginInstallation', path: '/guides/plugin-installation', group: 'gettingStarted' },
   'plugin-updates': { title: 'pluginUpdates', path: '/guides/plugin-updates', group: 'gettingStarted' },
   'docker-game-server': { title: 'dockerGameServer', path: '/infrastructure/docker-game-server', group: 'infrastructure' },

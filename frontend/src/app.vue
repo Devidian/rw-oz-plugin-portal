@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
-import Menu from 'primevue/menu'
+import NavigationGroup from './components/navigation-group.vue'
 import Button from 'primevue/button'
 import ThemeSelect from './components/theme-select.vue'
 import GuideNavigation from './components/guide-navigation.vue'
@@ -35,23 +35,6 @@ const sections = computed(() => [
   { label: 'README', section: 'readme' },
 ])
 
-const menuItems = computed(() => projects.value.flatMap((project) => {
-  const active = route.params.slug === project.slug
-  const projectItem = {
-    label: project.example ? `${project.displayName} (${t('example')})` : project.displayName,
-    route: { name: 'project', params: { slug: project.slug } },
-    active,
-    child: false,
-  }
-  if (!active) return [projectItem]
-  return [projectItem, ...sections.value.map(({ label, section }) => ({
-    label,
-    route: { name: 'project', params: { slug: project.slug, section } },
-    active: (route.params.section || undefined) === section,
-    child: true,
-  }))]
-}))
-
 watch([route, projects, language], () => {
   const title = route.meta.title ?? (route.name === 'imprint' || route.name === 'privacy' ? route.name : undefined)
   const project = projects.value.find((item) => item.slug === route.params.slug)
@@ -78,7 +61,9 @@ onMounted(loadProjects)
       <div class="display-controls">
         <ThemeSelect />
         <button class="display-button language-button" type="button" :lang="language === 'de' ? 'en' : 'de'" :aria-label="t('switchLanguage')" :title="t('switchLanguage')" @click="toggleLanguage">
-          <span aria-hidden="true">{{ language === 'de' ? '🇬🇧' : '🇩🇪' }}</span><span aria-hidden="true">{{ language === 'de' ? 'EN' : 'DE' }}</span>
+          <img :src="language === 'de' ? '/assets/gb.svg' : '/assets/de.svg'" width="24" height="16" alt="">
+          <span class="language-name">{{ language === 'de' ? 'English' : 'Deutsch' }}</span>
+          <span class="language-code">{{ language === 'de' ? 'EN' : 'DE' }}</span>
         </button>
       </div>
       <nav :aria-label="t('navigation')">
@@ -91,13 +76,19 @@ onMounted(loadProjects)
           <Button :label="t('retry')" size="small" outlined @click="loadProjects" />
         </div>
         <p v-else-if="projects.length === 0" class="nav-message">{{ t('noProjects') }}</p>
-        <Menu v-else :model="menuItems" :aria-label="t('projects')" class="project-menu">
-          <template #item="{ item, label, props: itemProps }">
-            <RouterLink v-slot="{ href, navigate }" :to="item.route" custom>
-              <a :href="href" v-bind="itemProps.action" class="sidebar-link" :class="{ 'project-child': item.child, 'project-parent': item.active && !item.child }" :aria-current="item.active && item.child ? 'page' : undefined" @click="navigationOpen = false; navigate($event)">{{ label }}</a>
-            </RouterLink>
-          </template>
-        </Menu>
+        <template v-else>
+          <NavigationGroup
+            v-for="project in projects" :id="`project-nav-${project.slug}`" :key="project.slug"
+            :label="project.example ? `${project.displayName} (${t('example')})` : project.displayName"
+            :to="`/plugins/${project.slug}`" @navigate="navigationOpen = false"
+          >
+            <li v-for="item in sections" :key="item.label">
+              <RouterLink class="sidebar-link" :to="{ name: 'project', params: { slug: project.slug, section: item.section ?? '' } }" @click="navigationOpen = false">
+                {{ item.label }}
+              </RouterLink>
+            </li>
+          </NavigationGroup>
+        </template>
       </nav>
     </aside>
     <div class="content-column">

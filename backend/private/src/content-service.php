@@ -85,7 +85,10 @@ class ContentService
             return $project;
         }
         $project['repositoryUrl'] = 'https://github.com/' . $repository;
-        $sha = $this->client->resolve($repository);
+        $revision = $this->client->resolveProject($repository);
+        $project['hasIssues'] = $revision['hasIssues'];
+        $project['hasDiscussions'] = $revision['hasDiscussions'];
+        $sha = $revision['sha'];
         $content = $this->client->file($repository, $sha, $this->catalog->path($slug, 'metadata'));
         if ($content === null) {
             return $project;

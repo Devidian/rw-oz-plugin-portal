@@ -14,7 +14,7 @@ const groupInfo = computed(() => guideGroups[group.value])
 const content = computed(() => {
   if (!props.guide) return ''
   const source = markdown[`../guides/${props.guide}.${language.value}.md`]
-  return source ? renderGuideMarkdown(source) : ''
+  return source ? renderGuideMarkdown(source, props.guide === 'ecosystem-apis') : ''
 })
 </script>
 

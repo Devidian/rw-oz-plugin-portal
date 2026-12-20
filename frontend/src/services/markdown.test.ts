@@ -26,6 +26,17 @@ describe('Markdown-Darstellung', () => {
     expect(root.querySelector('img')?.hasAttribute('src')).toBe(false)
     expect(renderMarkdown(markdown, document, repository)).not.toContain('example.org')
   })
+  it('öffnet nur freigegebene Seitenlinks im neuen Tab, wenn angefordert', () => {
+    const source = '[API](https://github.com/Example/project) [Portal](/developers/optional-oz) [Hier](#anker) [Unsicher](//example.org)'
+    const root = globalThis.document.createElement('div')
+    root.innerHTML = renderGuideMarkdown(source, true)
+    const links = [...root.querySelectorAll('a')]
+    expect(links.map(link => link.target)).toEqual(['_blank', '_blank', '', ''])
+    expect(links.slice(0, 2).every(link => link.rel === 'noopener noreferrer')).toBe(true)
+    expect(renderGuideMarkdown(source)).not.toContain('target=')
+    expect(renderMarkdown(source, document, repository)).not.toContain('target=')
+  })
+
   it('bindet relative Links und Bilder an Repository und Commit', () => {
     const html = renderMarkdown('[Anleitung](../installation.md) ![Bild](images/picture.png)', document, repository)
     expect(html).toContain(`href="https://github.com/Example/project/blob/${ref}/installation.md"`)

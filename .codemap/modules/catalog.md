@@ -17,3 +17,5 @@ auch verfügbar, wenn die Katalog-API ausfällt.
 - [PHP-Einstieg](../../backend/public/php/rest.php) und [private Kataloglogik](../../backend/private/src/project-catalog.php)
 - [Katalogvertrag v1](../../docs/decisions/catalog-api-v1.md) für die gleichursprüngliche API
 - [HTTP-Tests](../../backend/tests/test_api.py) für Liste, Details und Fehler
+
+Die [Projektmetadaten](../../backend/private/src/content-service.php) enthalten optionale GitHub-Funktionsfelder. [Navigationsgruppen](../../frontend/src/components/navigation-group.vue) öffnen statische Entwicklerseiten und Projektunterseiten bei Direktaufruf.

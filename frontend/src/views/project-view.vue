@@ -6,7 +6,7 @@ import HistoryList from '../components/history-list.vue'
 import { guides, relatedGuides, type GuideId } from '../guides/catalog'
 import { locale, projectSummary, t } from '../i18n'
 import { ApiError, getDocument, getProject } from '../services/api'
-import { renderMarkdown, safeExternalUrl, safeProjectUrl } from '../services/markdown'
+import { renderMarkdown, repositoryPath, safeExternalUrl, safeProjectUrl } from '../services/markdown'
 import type { ApiResponse, DocumentType, Project, ProjectDocument, ProjectSummary } from '../interfaces/project'
 
 const props = defineProps<{ slug: string, section?: string, projects?: ProjectSummary[] }>()
@@ -55,7 +55,10 @@ const html = computed(() => document.value?.data.markdown
   ? renderMarkdown(document.value.data.markdown, document.value.data, project.value?.repositoryUrl ?? null)
   : '')
 const sourceUrl = computed(() => safeExternalUrl(document.value?.data.sourceUrl))
-const repositoryUrl = computed(() => safeExternalUrl(project.value?.repositoryUrl))
+const repositoryUrl = computed(() => {
+  const path = repositoryPath(project.value?.repositoryUrl ?? null)
+  return path && `https://github.com/${path}`
+})
 const releaseUrl = computed(() => project.value?.latestStableRelease
   ? safeProjectUrl(project.value.latestStableRelease.url, project.value.repositoryUrl, 'release')
   : null)
@@ -119,6 +122,11 @@ watch([() => props.slug, currentType], loadDocument, { immediate: true })
       <p v-if="loading" class="state" role="status">{{ t('loadingProject') }}</p>
       <p class="eyebrow">{{ t('project') }} <span v-if="visibleProject.example">· {{ t('example') }}</span></p>
       <h1>{{ visibleProject.displayName }}</h1>
+      <div v-if="repositoryUrl" class="repository-actions">
+        <a :href="repositoryUrl" target="_blank" rel="noopener noreferrer">{{ t('githubRepo') }} ↗</a>
+        <a v-if="project?.hasIssues === true" :href="`${repositoryUrl}/issues`" target="_blank" rel="noopener noreferrer">GitHub Issues ↗</a>
+        <a v-if="project?.hasDiscussions === true" :href="`${repositoryUrl}/discussions`" target="_blank" rel="noopener noreferrer">GitHub Discussions ↗</a>
+      </div>
       <p class="intro">{{ projectSummary(catalogProject) || projectSummary(visibleProject) || t('noSummary') }}</p>
       <nav v-if="projectGuides.length" class="project-guides" :aria-label="t('relatedGuides')">
         <ul>
@@ -167,7 +175,6 @@ watch([() => props.slug, currentType], loadDocument, { immediate: true })
       <div v-if="project && (!section || section === 'installation')" class="detail-panel">
         <h2>{{ t('projectInfo') }}</h2>
         <dl class="metadata">
-          <div><dt>Repository</dt><dd><a v-if="repositoryUrl" :href="repositoryUrl" target="_blank" rel="noopener noreferrer">{{ t('githubRepo') }}</a><span v-else>{{ t('unspecified') }}</span></dd></div>
           <div><dt>Status</dt><dd>{{ visibleProject.status || t('unspecified') }}</dd></div>
           <div><dt>{{ t('category') }}</dt><dd>{{ visibleProject.category || t('unspecified') }}</dd></div>
           <div><dt>{{ t('stableRelease') }}</dt><dd><a v-if="releaseUrl && visibleProject.latestStableRelease" :href="releaseUrl" target="_blank" rel="noopener noreferrer">{{ visibleProject.latestStableRelease.tag }}</a><span v-else>{{ t('unspecified') }}</span></dd></div>

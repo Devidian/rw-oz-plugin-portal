@@ -20,6 +20,8 @@ export interface ProjectSummary {
 }
 
 export interface Project extends ProjectSummary {
+  hasIssues?: boolean
+  hasDiscussions?: boolean
   repositoryUrl: string | null
   status: string | null
   category: string | null

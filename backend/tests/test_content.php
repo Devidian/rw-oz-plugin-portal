@@ -79,7 +79,7 @@ $transport->responses[$prefix] = array(200, array('private' => true, 'visibility
 expectUnavailable(function () use ($service) { $service->document('plugin', 'readme'); }, 'Private repository must be unavailable');
 $transport->responses[$prefix] = array(200, array('private' => false, 'visibility' => 'internal', 'default_branch' => 'main'));
 expectUnavailable(function () use ($service) { $service->document('plugin', 'readme'); }, 'Non-public visibility must be unavailable');
-$transport->responses[$prefix] = array(200, array('private' => false, 'default_branch' => 'main'));
+$transport->responses[$prefix] = array(200, array('private' => false, 'default_branch' => 'main', 'has_issues' => true, 'has_discussions' => 'true'));
 $transport->responses[$prefix . '/branches/main'] = array(200, array('commit' => array('sha' => $sha)));
 $transport->responses[$metadata] = array(200, encodedFile(json_encode(array(
     'schemaVersion' => 1, 'status' => 'active', 'displayName' => 'Override', 'summary' => 'Valid summary',
@@ -90,6 +90,11 @@ $transport->responses[$metadata] = array(200, encodedFile(json_encode(array(
     ),
 ))));
 $project = $service->project('plugin');
+check($project['hasIssues'] && !$project['hasDiscussions'], 'Only explicit boolean flags enable actions');
+unset($transport->responses[$prefix][1]['has_issues']);
+$transport->responses[$prefix][1]['has_discussions'] = true;
+$other = $service->project('plugin');
+check(!$other['hasIssues'] && $other['hasDiscussions'], 'Independent repository features');
 check($project['repositoryUrl'] === 'https://github.com/Owner/Project', 'Repository URL');
 check($project['displayName'] === 'Plugin' && $project['summary'] === 'Valid summary', 'Metadata precedence');
 check($project['dependencies'][0]['resolved'] === true && $project['dependencies'][1]['resolved'] === false, 'Dependency resolution');

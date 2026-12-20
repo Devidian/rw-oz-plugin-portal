@@ -166,6 +166,11 @@ class GitHubClient
 
     public function resolve($repository)
     {
+        return $this->resolveProject($repository)['sha'];
+    }
+
+    public function resolveProject($repository)
+    {
         $prefix = '/repos/' . implode('/', array_map('rawurlencode', explode('/', $repository)));
         $repo = $this->ensurePublic($repository);
         if (!isset($repo['default_branch']) || !is_string($repo['default_branch'])
@@ -177,7 +182,11 @@ class GitHubClient
             || !preg_match('/\A[0-9a-f]{40}\z/D', $branch['commit']['sha'])) {
             throw new UpstreamUnavailable('Invalid commit');
         }
-        return $branch['commit']['sha'];
+        return array(
+            'sha' => $branch['commit']['sha'],
+            'hasIssues' => isset($repo['has_issues']) && $repo['has_issues'] === true,
+            'hasDiscussions' => isset($repo['has_discussions']) && $repo['has_discussions'] === true,
+        );
     }
 
     public function file($repository, $sha, $path)

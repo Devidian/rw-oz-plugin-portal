@@ -17,7 +17,7 @@ export function safeExternalUrl(value: string | null | undefined): string | null
   }
 }
 
-function repositoryPath(repositoryUrl: string | null): string | null {
+export function repositoryPath(repositoryUrl: string | null): string | null {
   const safe = safeExternalUrl(repositoryUrl)
   if (!safe) return null
   const url = new URL(safe)
@@ -55,7 +55,7 @@ export function renderMarkdown(markdown: string, document: ProjectDocument, repo
 }
 
 /** Bundled portal guides may link to local routes and public HTTPS references. */
-export function renderGuideMarkdown(markdown: string): string {
+export function renderGuideMarkdown(markdown: string, newTab = false): string {
   return renderWithLinks(markdown, (target, image) => {
     if (/[\\\u0000-\u0020\u007f]/.test(target) || /%5c|%2f|%00/i.test(target)) return null
     if (image) return /^\/guide-assets\/[a-z\d][a-z\d.-]*\.(?:png|webp|svg)$/.test(target) ? target : null
@@ -66,10 +66,10 @@ export function renderGuideMarkdown(markdown: string): string {
     } catch {
       return null
     }
-  })
+  }, newTab)
 }
 
-function renderWithLinks(markdown: string, normalize: (target: string, image: boolean) => string | null): string {
+function renderWithLinks(markdown: string, normalize: (target: string, image: boolean) => string | null, newTab = false): string {
   const parser = new MarkdownIt({ html: false, linkify: false })
   const tokens = parser.parse(markdown, {})
   for (const block of tokens) {
@@ -79,8 +79,13 @@ function renderWithLinks(markdown: string, normalize: (target: string, image: bo
         const name = image ? 'src' : 'href'
         const target = token.attrGet(name)
         const safe = typeof target === 'string' ? normalize(target, image) : null
-        if (safe) token.attrSet(name, safe)
-        else {
+        if (safe) {
+          token.attrSet(name, safe)
+          if (newTab && !image && !safe.startsWith('#')) {
+            token.attrSet('target', '_blank')
+            token.attrSet('rel', 'noopener noreferrer')
+          }
+        } else {
           const index = token.attrIndex(name)
           if (index !== -1) token.attrs?.splice(index, 1)
         }
@@ -88,6 +93,7 @@ function renderWithLinks(markdown: string, normalize: (target: string, image: bo
     }
   }
   return DOMPurify.sanitize(parser.renderer.render(tokens, parser.options, {}), {
+    ADD_ATTR: newTab ? ['target'] : [],
     USE_PROFILES: { html: true },
     FORBID_TAGS: ['style', 'form', 'input'],
     FORBID_ATTR: ['style'],
